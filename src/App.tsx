@@ -14,14 +14,31 @@ import { TicketsPage } from './pages/TicketsPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { HelpDocsPage } from './pages/HelpDocsPage'
 import { ProfilePage } from './pages/ProfilePage'
+import { PartnerApplyPage } from './pages/PartnerApplyPage'
 import { Button } from './components/common/Button'
 import { UserPlus, X } from 'lucide-react'
 
 export const App: React.FC = () => {
+  const [partnerApplyToken, setPartnerApplyToken] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null
+    return new URLSearchParams(window.location.search).get('partner-apply')
+  })
   const [activeTab, setActiveTab] = useState<string>('dashboard')
   const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null)
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null)
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false)
+
+  if (partnerApplyToken) {
+    return (
+      <PartnerApplyPage
+        token={partnerApplyToken}
+        onBackToAdmin={() => {
+          window.history.replaceState({}, '', window.location.pathname)
+          setPartnerApplyToken(null)
+        }}
+      />
+    )
+  }
 
   const handleOpenAgent = (agentId: string) => {
     setSelectedAgentId(agentId)
@@ -84,7 +101,11 @@ export const App: React.FC = () => {
   return (
     <AppLayout
       activeTab={activeTab}
-      setActiveTab={setActiveTab}
+      setActiveTab={(tab) => {
+        setSelectedAgentId(null)
+        setSelectedOrderId(null)
+        setActiveTab(tab)
+      }}
       onNewAppointment={() => setIsModalOpen(true)}
     >
       {renderActivePage()}

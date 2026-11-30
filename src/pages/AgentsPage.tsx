@@ -40,6 +40,21 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
       ? agentsPartnersList.find((a) => a.agentId === initialAgentId) ?? null
       : null
   )
+  const [editingPartner, setEditingPartner] = useState<AgentPartner | null>(null)
+  const [editForm, setEditForm] = useState({
+    name: '',
+    phone: '',
+    email: '',
+    address: '',
+    designation: 'SO' as 'SO' | 'AO' | 'DO',
+    status: 'Active' as 'Active' | 'Inactive',
+    bankName: '',
+    accountHolder: '',
+    accountNumber: '',
+    ifscCode: '',
+    upiId: '',
+    panNumber: '',
+  })
   const [agentToDelete, setAgentToDelete] = useState<AgentPartner | null>(null)
   const [isAddAgentOpen, setIsAddAgentOpen] = useState(false)
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false)
@@ -101,6 +116,57 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
     }
     setCopiedKey(key)
     setTimeout(() => setCopiedKey(null), 1800)
+  }
+
+  const openEditPartnerModal = (partner: AgentPartner) => {
+    setEditingPartner(partner)
+    setEditForm({
+      name: partner.name,
+      phone: partner.phone,
+      email: partner.email || '',
+      address: partner.address || '',
+      designation: (partner.designation as 'SO' | 'AO' | 'DO') || 'SO',
+      status: partner.status,
+      bankName: partner.bankName || '',
+      accountHolder: partner.accountHolder || partner.name,
+      accountNumber: partner.accountNumber || '',
+      ifscCode: partner.ifscCode || '',
+      upiId: partner.upiId || '',
+      panNumber: partner.panNumber || '',
+    })
+  }
+
+  const handleSaveEditedPartner = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!editingPartner || !editForm.name.trim()) return
+    const commissionMap = {
+      SO: { direct: 5, referral: 2 },
+      AO: { direct: 6, referral: 2.5 },
+      DO: { direct: 8, referral: 3 },
+    }
+    const rates = commissionMap[editForm.designation]
+    const updated: AgentPartner = {
+      ...editingPartner,
+      name: editForm.name.trim(),
+      phone: editForm.phone.trim(),
+      email: editForm.email.trim(),
+      address: editForm.address.trim(),
+      designation: editForm.designation,
+      directCommission: rates.direct,
+      referralCommission: rates.referral,
+      status: editForm.status,
+      bankName: editForm.bankName.trim(),
+      accountHolder: editForm.accountHolder.trim(),
+      accountNumber: editForm.accountNumber.trim(),
+      ifscCode: editForm.ifscCode.trim().toUpperCase(),
+      upiId: editForm.upiId.trim(),
+      panNumber: editForm.panNumber.trim().toUpperCase(),
+    }
+    setAgents((prev) => prev.map((a) => (a.id === updated.id ? updated : a)))
+    if (selectedAgent?.id === updated.id) {
+      setSelectedAgent(updated)
+    }
+    setEditingPartner(null)
   }
 
   const handleBecomeAgent = (e: React.FormEvent) => {
@@ -333,13 +399,162 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
       render: (item) => (
         <TableActions
           onView={() => setSelectedAgent(item)}
+          onEdit={() => openEditPartnerModal(item)}
           onDelete={() => setAgentToDelete(item)}
           viewTitle="View Partner"
+          editTitle="Edit Partner"
           deleteTitle="Remove Partner"
         />
       ),
     },
   ]
+
+  const editPartnerModal = editingPartner && (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-xs p-4">
+      <form
+        onSubmit={handleSaveEditedPartner}
+        className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-surface p-5 shadow-modal animate-fade-up"
+      >
+        <div className="flex items-center justify-between border-b border-border-subtle pb-3">
+          <h3 className="text-base font-semibold text-heading">
+            Edit Partner · {editingPartner.agentId}
+          </h3>
+          <button
+            type="button"
+            onClick={() => setEditingPartner(null)}
+            className="rounded-md p-1 text-muted hover:bg-surface-soft cursor-pointer"
+          >
+            <X size={16} />
+          </button>
+        </div>
+        <div className="grid grid-cols-1 gap-3 py-4 text-xs sm:grid-cols-2">
+          <div>
+            <label className="block text-muted mb-1 font-medium">Full Name *</label>
+            <input
+              type="text"
+              required
+              value={editForm.name}
+              onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+              className="input-field"
+            />
+          </div>
+          <div>
+            <label className="block text-muted mb-1 font-medium">Phone *</label>
+            <input
+              type="text"
+              required
+              value={editForm.phone}
+              onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+              className="input-field"
+            />
+          </div>
+          <div>
+            <label className="block text-muted mb-1 font-medium">Email</label>
+            <input
+              type="email"
+              value={editForm.email}
+              onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+              className="input-field"
+            />
+          </div>
+          <div>
+            <label className="block text-muted mb-1 font-medium">Designation</label>
+            <select
+              value={editForm.designation}
+              onChange={(e) => setEditForm({ ...editForm, designation: e.target.value as 'SO' | 'AO' | 'DO' })}
+              className="input-field"
+            >
+              <option value="SO">SO — Sales Officer (5% / 2%)</option>
+              <option value="AO">AO — Area Officer (6% / 2.5%)</option>
+              <option value="DO">DO — District Officer (8% / 3%)</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-muted mb-1 font-medium">Status</label>
+            <select
+              value={editForm.status}
+              onChange={(e) => setEditForm({ ...editForm, status: e.target.value as 'Active' | 'Inactive' })}
+              className="input-field"
+            >
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-muted mb-1 font-medium">Address</label>
+            <input
+              type="text"
+              value={editForm.address}
+              onChange={(e) => setEditForm({ ...editForm, address: e.target.value })}
+              className="input-field"
+            />
+          </div>
+          <div>
+            <label className="block text-muted mb-1 font-medium">Bank Name</label>
+            <input
+              type="text"
+              value={editForm.bankName}
+              onChange={(e) => setEditForm({ ...editForm, bankName: e.target.value })}
+              className="input-field"
+            />
+          </div>
+          <div>
+            <label className="block text-muted mb-1 font-medium">Account Holder</label>
+            <input
+              type="text"
+              value={editForm.accountHolder}
+              onChange={(e) => setEditForm({ ...editForm, accountHolder: e.target.value })}
+              className="input-field"
+            />
+          </div>
+          <div>
+            <label className="block text-muted mb-1 font-medium">Account Number</label>
+            <input
+              type="text"
+              value={editForm.accountNumber}
+              onChange={(e) => setEditForm({ ...editForm, accountNumber: e.target.value })}
+              className="input-field font-mono"
+            />
+          </div>
+          <div>
+            <label className="block text-muted mb-1 font-medium">IFSC Code</label>
+            <input
+              type="text"
+              value={editForm.ifscCode}
+              onChange={(e) => setEditForm({ ...editForm, ifscCode: e.target.value })}
+              className="input-field font-mono uppercase"
+            />
+          </div>
+          <div>
+            <label className="block text-muted mb-1 font-medium">UPI ID</label>
+            <input
+              type="text"
+              value={editForm.upiId}
+              onChange={(e) => setEditForm({ ...editForm, upiId: e.target.value })}
+              className="input-field font-mono"
+            />
+          </div>
+          <div>
+            <label className="block text-muted mb-1 font-medium">PAN Number</label>
+            <input
+              type="text"
+              value={editForm.panNumber}
+              onChange={(e) => setEditForm({ ...editForm, panNumber: e.target.value })}
+              className="input-field font-mono uppercase"
+            />
+          </div>
+        </div>
+        <div className="flex justify-end gap-2 border-t border-border-subtle pt-3">
+          <Button type="button" size="sm" variant="ghost" onClick={() => setEditingPartner(null)}>
+            Cancel
+          </Button>
+          <Button type="submit" size="sm" variant="primary">
+            Save Changes
+          </Button>
+        </div>
+      </form>
+    </div>
+  )
 
   if (selectedAgent) {
     return (
@@ -350,6 +565,7 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
             setSelectedAgent(null)
             onClearInitialAgent?.()
           }}
+          onEdit={(partner) => openEditPartnerModal(partner)}
           onRemove={(partner) => setAgentToDelete(partner)}
         />
         <ConfirmDeleteModal
@@ -360,6 +576,7 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
           onConfirm={confirmRemoveAgent}
           onCancel={() => setAgentToDelete(null)}
         />
+        {editPartnerModal}
       </>
     )
   }
@@ -961,6 +1178,7 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
         onConfirm={confirmRemoveAgent}
         onCancel={() => setAgentToDelete(null)}
       />
+      {editPartnerModal}
     </div>
   )
 }

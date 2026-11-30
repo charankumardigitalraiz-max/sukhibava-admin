@@ -1,6 +1,7 @@
 import React from 'react'
 import {
   ArrowLeft,
+  Pencil,
   Trash2,
   Phone,
   Mail,
@@ -24,12 +25,14 @@ import { DataTable, type Column } from '../components/common/DataTable'
 interface PartnerDetailsPageProps {
   partner: AgentPartner
   onBack: () => void
+  onEdit: (partner: AgentPartner) => void
   onRemove: (partner: AgentPartner) => void
 }
 
 export const PartnerDetailsPage: React.FC<PartnerDetailsPageProps> = ({
   partner,
   onBack,
+  onEdit,
   onRemove,
 }) => {
   const linkedUser = networkMembersList.find((u) => u.id === partner.userId)
@@ -253,14 +256,24 @@ export const PartnerDetailsPage: React.FC<PartnerDetailsPageProps> = ({
           Back
         </Button>
 
-        <button
-          type="button"
-          onClick={() => onRemove(partner)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 cursor-pointer transition-colors"
-        >
-          <Trash2 size={14} />
-          <span>Remove Partner</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            variant="primary"
+            icon={<Pencil size={14} />}
+            onClick={() => onEdit(partner)}
+          >
+            Edit Partner
+          </Button>
+          <button
+            type="button"
+            onClick={() => onRemove(partner)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 cursor-pointer transition-colors"
+          >
+            <Trash2 size={14} />
+            <span>Remove Partner</span>
+          </button>
+        </div>
       </div>
 
       <Card padding="none" className="overflow-hidden">

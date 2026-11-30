@@ -297,7 +297,7 @@ export const DashboardPage: React.FC = () => {
   return (
     <div className="space-y-4">
       {/* Top Controls */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between animate-fade-up">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between animate-fade-up mb-5">
         <div>
           <h1 className="text-lg font-semibold tracking-tight text-heading">
             Network Overview

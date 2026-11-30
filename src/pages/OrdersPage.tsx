@@ -4,8 +4,6 @@ import {
   IndianRupee,
   TrendingUp,
   Clock,
-  ArrowLeft,
-  Trash2,
   X,
 } from 'lucide-react'
 import {
@@ -17,10 +15,10 @@ import {
 import type { ProductOrder } from '../types/dashboard'
 import { DataTable, type Column } from '../components/common/DataTable'
 import { Button } from '../components/common/Button'
-import { Card } from '../components/common/Card'
 import { StatCardGrid, type StatItem } from '../components/common/StatCard'
 import { ConfirmDeleteModal } from '../components/common/ConfirmDeleteModal'
 import { TableActions } from '../components/common/TableActions'
+import { OrderDetailsPage } from './OrderDetailsPage'
 
 interface OrdersPageProps {
   initialOrderId?: string | null
@@ -78,6 +76,15 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
     setOrders([created, ...orders])
     setQty('1')
     setIsPlaceOrderOpen(false)
+  }
+
+  const handleUpdateOrderStatus = (orderId: string, nextStatus: ProductOrder['status']) => {
+    setOrders((prev) =>
+      prev.map((o) => (o.id === orderId ? { ...o, status: nextStatus } : o))
+    )
+    setSelectedOrder((prev) =>
+      prev && prev.id === orderId ? { ...prev, status: nextStatus } : prev
+    )
   }
 
   const confirmDelete = () => {
@@ -236,86 +243,16 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
 
   if (selectedOrder) {
     return (
-      <div className="space-y-6 animate-fade-up">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <Button
-              size="sm"
-              variant="secondary"
-              icon={<ArrowLeft size={14} />}
-              onClick={() => {
-                setSelectedOrder(null)
-                onClearInitialOrder?.()
-              }}
-            >
-              Back
-            </Button>
-            <div>
-              <h1 className="text-lg font-semibold tracking-tight text-heading">
-                Order Details · {selectedOrder.id}
-              </h1>
-              <p className="text-xs text-muted">
-                Placed by {selectedOrder.partnerName} ({selectedOrder.partnerId})
-              </p>
-            </div>
-          </div>
-
-          <button
-            onClick={() => setOrderToDelete(selectedOrder)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 cursor-pointer transition-colors self-start sm:self-auto"
-          >
-            <Trash2 size={14} />
-            <span>Delete Order</span>
-          </button>
-        </div>
-
-        <Card padding="lg">
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 text-sm">
-            <div>
-              <span className="text-xs font-medium text-muted block">Partner (Placed By)</span>
-              <span className="mt-1 font-semibold text-heading block">
-                {selectedOrder.partnerName} ({selectedOrder.partnerId})
-              </span>
-            </div>
-            <div>
-              <span className="text-xs font-medium text-muted block">Ordered For</span>
-              <span className="mt-1 font-semibold text-heading block">
-                {selectedOrder.orderedForName} ({selectedOrder.orderedForId})
-              </span>
-            </div>
-            <div>
-              <span className="text-xs font-medium text-muted block">Order Date</span>
-              <span className="mt-1 font-medium text-heading block">{selectedOrder.orderDate}</span>
-            </div>
-            <div>
-              <span className="text-xs font-medium text-muted block">Product</span>
-              <span className="mt-1 font-medium text-heading block">
-                {selectedOrder.productName} × {selectedOrder.qty}
-              </span>
-            </div>
-            <div>
-              <span className="text-xs font-medium text-muted block">Amount</span>
-              <span className="mt-1 font-semibold text-heading tabular-nums block">
-                ₹{selectedOrder.amount.toLocaleString('en-IN')}
-              </span>
-            </div>
-            <div>
-              <span className="text-xs font-medium text-muted block">BV Credited</span>
-              <span className="mt-1 font-semibold text-primary-700 tabular-nums block">
-                {selectedOrder.bv.toLocaleString()} BV
-              </span>
-            </div>
-            <div>
-              <span className="text-xs font-medium text-muted block">Payment Method</span>
-              <span className="mt-1 font-medium text-heading block">{selectedOrder.paymentMethod}</span>
-            </div>
-            <div>
-              <span className="text-xs font-medium text-muted block">Status</span>
-              <span className="mt-1 font-medium text-heading block">{selectedOrder.status}</span>
-            </div>
-          </div>
-        </Card>
-
+      <>
+        <OrderDetailsPage
+          order={selectedOrder}
+          onBack={() => {
+            setSelectedOrder(null)
+            onClearInitialOrder?.()
+          }}
+          onUpdateStatus={handleUpdateOrderStatus}
+          onDelete={(order) => setOrderToDelete(order)}
+        />
         <ConfirmDeleteModal
           isOpen={Boolean(orderToDelete)}
           title="Delete Order"
@@ -323,7 +260,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
           onConfirm={confirmDelete}
           onCancel={() => setOrderToDelete(null)}
         />
-      </div>
+      </>
     )
   }
 

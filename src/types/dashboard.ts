@@ -124,6 +124,7 @@ export interface ProductItem {
   stock: number
   status: 'Selling' | 'Out of Stock' | 'Draft'
   description?: string
+  image?: string
 }
 
 export interface ProductCategory {
@@ -152,6 +153,16 @@ export interface PartnerInviteRequest {
   generatedPassword?: string
 }
 
+export interface OrderLineItem {
+  productId: string
+  productName: string
+  category?: string
+  image?: string
+  qty: number
+  price: number
+  bv: number
+}
+
 export interface ProductOrder {
   id: string
   partnerId: string
@@ -165,6 +176,7 @@ export interface ProductOrder {
   paymentMethod: 'Wallet' | 'UPI / IMPS' | 'Cash'
   orderDate: string
   status: 'Completed' | 'Pending' | 'Cancelled'
+  items?: OrderLineItem[]
 }
 
 export interface CommissionRecord {
