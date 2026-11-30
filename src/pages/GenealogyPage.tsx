@@ -1,988 +1,729 @@
 import React, { useState, useMemo } from 'react'
 import {
-  ZoomIn,
-  ZoomOut,
+  Search,
   RotateCcw,
-  Sparkles,
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
-  RefreshCw,
-  UserPlus,
-  Eye,
-  X,
   Network,
   Table as TableIcon,
-  Copy,
-  Check,
-  Info,
+  User as UserIcon,
+  UserPlus,
+  ChevronRight,
+  X,
 } from 'lucide-react'
-import { binaryGenealogyRoot } from '../data/mockData'
-import type { TreeNode } from '../types/dashboard'
 import { Avatar } from '../components/common/Avatar'
 import { Button } from '../components/common/Button'
-import { StatCardGrid, type StatItem } from '../components/common/StatCard'
 import { DataTable, type Column } from '../components/common/DataTable'
+import { TableActions } from '../components/common/TableActions'
 
-interface FlatMemberItem {
+interface ReferralNode {
   id: string
   name: string
-  rank: string
-  level: number
-  placementLeg: 'Left' | 'Right' | 'Root'
-  sponsorName: string
-  sponsorId: string
-  leftBV: number
-  rightBV: number
-  leftCount: number
-  rightCount: number
-  personalPV: number
-  status: string
+  role: 'Admin' | 'Partner' | 'User'
+  phone?: string
   joinDate: string
-  node: TreeNode
+  status: 'Active' | 'Inactive'
+  sponsorId?: string
+  sponsorName?: string
+  totalDownline: number
+  totalBV: number
+  myBusiness: number
+  children: ReferralNode[]
 }
 
-function flattenTree(
-  node: TreeNode,
-  level: number = 0,
-  leg: 'Left' | 'Right' | 'Root' = 'Root',
-  sponsor: string = 'System Genesis',
-  sponsorId: string = 'GENESIS'
-): FlatMemberItem[] {
-  const current: FlatMemberItem = {
+interface FlatReferralMember {
+  id: string
+  name: string
+  role: 'Admin' | 'Partner' | 'User'
+  level: number
+  sponsorId: string
+  sponsorName: string
+  directReferrals: number
+  totalBV: number
+  status: 'Active' | 'Inactive'
+  joinDate: string
+  node: ReferralNode
+}
+
+const referralTreeRoot: ReferralNode = {
+  id: 'ADMIN-001',
+  name: 'Admin (Sukhibava)',
+  role: 'Admin',
+  phone: '+91 90000 00001',
+  joinDate: '01 Jan 2026',
+  status: 'Active',
+  totalDownline: 10,
+  totalBV: 184000,
+  myBusiness: 2500,
+  children: [
+    {
+      id: 'AG260201',
+      name: 'Aarav Sharma',
+      role: 'Partner',
+      phone: '+91 98480 11223',
+      joinDate: '12 Jan 2026',
+      status: 'Active',
+      sponsorId: 'ADMIN-001',
+      sponsorName: 'Admin (Sukhibava)',
+      totalDownline: 4,
+      totalBV: 84000,
+      myBusiness: 1500,
+      children: [
+        {
+          id: 'AG260203',
+          name: 'Rohan Gupta',
+          role: 'Partner',
+          phone: '+91 98482 33445',
+          joinDate: '02 Feb 2026',
+          status: 'Active',
+          sponsorId: 'AG260201',
+          sponsorName: 'Aarav Sharma',
+          totalDownline: 2,
+          totalBV: 38000,
+          myBusiness: 800,
+          children: [
+            {
+              id: 'SB260107',
+              name: 'Vikram Seth',
+              role: 'User',
+              phone: '+91 98486 77889',
+              joinDate: '04 Apr 2026',
+              status: 'Active',
+              sponsorId: 'AG260203',
+              sponsorName: 'Rohan Gupta',
+              totalDownline: 0,
+              totalBV: 8400,
+              myBusiness: 300,
+              children: [],
+            },
+            {
+              id: 'SB260109',
+              name: 'Deepa Iyer',
+              role: 'User',
+              phone: '+91 98488 99001',
+              joinDate: '02 May 2026',
+              status: 'Active',
+              sponsorId: 'AG260203',
+              sponsorName: 'Rohan Gupta',
+              totalDownline: 0,
+              totalBV: 14800,
+              myBusiness: 500,
+              children: [],
+            },
+          ],
+        },
+        {
+          id: 'SB260104',
+          name: 'Kavita Pillai',
+          role: 'User',
+          phone: '+91 98483 44556',
+          joinDate: '14 Feb 2026',
+          status: 'Active',
+          sponsorId: 'AG260201',
+          sponsorName: 'Aarav Sharma',
+          totalDownline: 1,
+          totalBV: 41000,
+          myBusiness: 1000,
+          children: [
+            {
+              id: 'SB260108',
+              name: 'Anil Deshmukh',
+              role: 'User',
+              phone: '+91 98487 88990',
+              joinDate: '20 Apr 2026',
+              status: 'Inactive',
+              sponsorId: 'SB260104',
+              sponsorName: 'Kavita Pillai',
+              totalDownline: 0,
+              totalBV: 6200,
+              myBusiness: 250,
+              children: [],
+            },
+          ],
+        },
+        {
+          id: 'SB260110',
+          name: 'Neha Verma',
+          role: 'User',
+          phone: '+91 98489 10203',
+          joinDate: '18 May 2026',
+          status: 'Active',
+          sponsorId: 'AG260201',
+          sponsorName: 'Aarav Sharma',
+          totalDownline: 0,
+          totalBV: 4500,
+          myBusiness: 450,
+          children: [],
+        },
+      ],
+    },
+    {
+      id: 'AG260202',
+      name: 'Meera Nambiar',
+      role: 'Partner',
+      phone: '+91 98481 22334',
+      joinDate: '18 Jan 2026',
+      status: 'Active',
+      sponsorId: 'ADMIN-001',
+      sponsorName: 'Admin (Sukhibava)',
+      totalDownline: 2,
+      totalBV: 62000,
+      myBusiness: 1200,
+      children: [
+        {
+          id: 'SB260105',
+          name: 'Devendra Joshi',
+          role: 'User',
+          phone: '+91 98484 55667',
+          joinDate: '01 Mar 2026',
+          status: 'Active',
+          sponsorId: 'AG260202',
+          sponsorName: 'Meera Nambiar',
+          totalDownline: 0,
+          totalBV: 22000,
+          myBusiness: 500,
+          children: [],
+        },
+        {
+          id: 'SB260106',
+          name: 'Sunita Menon',
+          role: 'User',
+          phone: '+91 98485 66778',
+          joinDate: '15 Mar 2026',
+          status: 'Active',
+          sponsorId: 'AG260202',
+          sponsorName: 'Meera Nambiar',
+          totalDownline: 0,
+          totalBV: 19500,
+          myBusiness: 600,
+          children: [],
+        },
+      ],
+    },
+    {
+      id: 'SB260111',
+      name: 'Sanjay Rao',
+      role: 'Partner',
+      phone: '+91 98480 44551',
+      joinDate: '25 Jan 2026',
+      status: 'Active',
+      sponsorId: 'ADMIN-001',
+      sponsorName: 'Admin (Sukhibava)',
+      totalDownline: 1,
+      totalBV: 38000,
+      myBusiness: 950,
+      children: [
+        {
+          id: 'SB260112',
+          name: 'Pooja Reddy',
+          role: 'User',
+          phone: '+91 98480 77661',
+          joinDate: '10 Mar 2026',
+          status: 'Active',
+          sponsorId: 'SB260111',
+          sponsorName: 'Sanjay Rao',
+          totalDownline: 0,
+          totalBV: 7200,
+          myBusiness: 400,
+          children: [],
+        },
+      ],
+    },
+  ],
+}
+
+function flattenReferrals(
+  node: ReferralNode,
+  level = 0,
+  sponsorId = 'ROOT',
+  sponsorName = 'System'
+): FlatReferralMember[] {
+  const current: FlatReferralMember = {
     id: node.id,
     name: node.name,
-    rank: node.rank,
+    role: node.role,
     level,
-    placementLeg: leg,
-    sponsorName: node.sponsorName || sponsor,
     sponsorId: node.sponsorId || sponsorId,
-    leftBV: node.leftBV,
-    rightBV: node.rightBV,
-    leftCount: node.leftCount,
-    rightCount: node.rightCount,
-    personalPV: node.personalPV || 100,
-    status: node.status || 'Active',
-    joinDate: node.joinDate || '2024',
+    sponsorName: node.sponsorName || sponsorName,
+    directReferrals: node.children.length,
+    totalBV: node.totalBV,
+    status: node.status,
+    joinDate: node.joinDate,
     node,
   }
 
-  const left = node.leftChild
-    ? flattenTree(node.leftChild, level + 1, 'Left', node.name, node.id)
-    : []
-  const right = node.rightChild
-    ? flattenTree(node.rightChild, level + 1, 'Right', node.name, node.id)
-    : []
+  const descendants = node.children.flatMap((child) =>
+    flattenReferrals(child, level + 1, node.id, node.name)
+  )
 
-  return [current, ...left, ...right]
+  return [current, ...descendants]
+}
+
+function findNodeAndPath(
+  current: ReferralNode,
+  targetId: string,
+  path: ReferralNode[] = []
+): { node: ReferralNode; path: ReferralNode[] } | null {
+  const nextPath = [...path, current]
+  if (current.id.toLowerCase() === targetId.trim().toLowerCase()) {
+    return { node: current, path: nextPath }
+  }
+  for (const child of current.children) {
+    const found = findNodeAndPath(child, targetId, nextPath)
+    if (found) return found
+  }
+  return null
 }
 
 export const GenealogyPage: React.FC = () => {
-  // Current tree root being rendered (supports drill down)
-  const [viewRoot, setViewRoot] = useState<TreeNode>(binaryGenealogyRoot)
-  // Selected node for the inspector modal
-  const [selectedNode, setSelectedNode] = useState<TreeNode | null>(null)
-  // Breadcrumb path from absolute root to current viewRoot
-  const [breadcrumbs, setBreadcrumbs] = useState<TreeNode[]>([binaryGenealogyRoot])
-
-  const [zoomLevel, setZoomLevel] = useState(100)
-  const [activeLegView, setActiveLegView] = useState<'both' | 'left' | 'right'>('both')
+  const [viewRoot, setViewRoot] = useState<ReferralNode>(referralTreeRoot)
+  const [breadcrumbs, setBreadcrumbs] = useState<ReferralNode[]>([referralTreeRoot])
+  const [selectedNode, setSelectedNode] = useState<ReferralNode | null>(null)
+  const [searchId, setSearchId] = useState('')
+  const [searchError, setSearchError] = useState('')
   const [viewMode, setViewMode] = useState<'tree' | 'table'>('tree')
-  const [copiedId, setCopiedId] = useState(false)
 
-  // Find path from root to target node for breadcrumbs
-  const findPath = (current: TreeNode, targetId: string, path: TreeNode[] = []): TreeNode[] | null => {
-    const currentPath = [...path, current]
-    if (current.id === targetId) return currentPath
-    if (current.leftChild) {
-      const leftPath = findPath(current.leftChild, targetId, currentPath)
-      if (leftPath) return leftPath
-    }
-    if (current.rightChild) {
-      const rightPath = findPath(current.rightChild, targetId, currentPath)
-      if (rightPath) return rightPath
-    }
-    return null
+  const flatMembers = useMemo(() => flattenReferrals(viewRoot), [viewRoot])
+  const networkMembersOnly = useMemo(
+    () => flatMembers.filter((m) => m.level > 0),
+    [flatMembers]
+  )
+
+  const handleDrillDown = (node: ReferralNode) => {
+    const found = findNodeAndPath(referralTreeRoot, node.id)
+    setViewRoot(node)
+    setBreadcrumbs(found ? found.path : [referralTreeRoot, node])
   }
 
-  // Drill down into a node as the new tree view root
-  const handleDrillDown = (node: TreeNode) => {
-    const path = findPath(binaryGenealogyRoot, node.id)
-    if (path) {
-      setViewRoot(node)
-      setBreadcrumbs(path)
-    } else {
-      setViewRoot(node)
-      setBreadcrumbs((prev) => [...prev, node])
+  const handleSearchUserId = (e: React.FormEvent) => {
+    e.preventDefault()
+    const query = searchId.trim()
+    if (!query) {
+      setSearchError('')
+      handleResetToRoot()
+      return
     }
+    const found = findNodeAndPath(referralTreeRoot, query)
+    if (!found) {
+      setSearchError(`No member found with ID "${query}".`)
+      return
+    }
+    setSearchError('')
+    setViewRoot(found.node)
+    setBreadcrumbs(found.path)
   }
 
-  // Jump to breadcrumb
-  const handleBreadcrumbClick = (node: TreeNode, index: number) => {
+  const handleBreadcrumbClick = (node: ReferralNode, index: number) => {
     setViewRoot(node)
     setBreadcrumbs((prev) => prev.slice(0, index + 1))
   }
 
   const handleResetToRoot = () => {
-    setViewRoot(binaryGenealogyRoot)
-    setBreadcrumbs([binaryGenealogyRoot])
+    setSearchId('')
+    setSearchError('')
+    setViewRoot(referralTreeRoot)
+    setBreadcrumbs([referralTreeRoot])
   }
 
-  const handleCopy = (text: string) => {
-    navigator.clipboard.writeText(text)
-    setCopiedId(true)
-    setTimeout(() => setCopiedId(false), 1800)
-  }
-
-  // Top Global StatCards Data
-  const genealogyStats: StatItem[] = [
+  const tableColumns: Column<FlatReferralMember>[] = [
     {
-      id: 'left_bv',
-      title: 'Left Leg Volume',
-      value: `${(viewRoot.leftBV / 1000).toFixed(0)}k BV`,
-      subtitle: ``,
-      change: '',
-      isPositive: true,
-      color: 'primary',
-      icon: ArrowLeft,
+      key: 'id',
+      header: 'Member ID',
+      sortable: true,
+      render: (item) => (
+        <span className="font-mono text-xs font-semibold text-primary">{item.id}</span>
+      ),
     },
     {
-      id: 'right_bv',
-      title: 'Right Leg Volume',
-      value: `${(viewRoot.rightBV / 1000).toFixed(0)}k BV`,
-      subtitle: ``,
-      change: '',
-      isPositive: true,
-      color: 'sky',
-      icon: ArrowRight,
+      key: 'name',
+      header: 'Name',
+      sortable: true,
+      render: (item) => (
+        <div className="flex items-center gap-2.5">
+          <Avatar name={item.name} size="sm" />
+          <div>
+            <div className="text-sm font-medium text-heading">{item.name}</div>
+            <div className="text-[11px] text-muted">{item.role}</div>
+          </div>
+        </div>
+      ),
     },
     {
-      id: 'matched_bv',
-      title: 'Matched Pair Volume',
-      value: `${(Math.min(viewRoot.leftBV, viewRoot.rightBV) / 1000).toFixed(0)}k BV`,
-      subtitle: '',
-      change: '',
-      isPositive: true,
-      color: 'emerald',
-      icon: CheckCircle2,
+      key: 'sponsorName',
+      header: 'Referred By',
+      sortable: true,
+      render: (item) => (
+        <div>
+          <div className="font-mono text-xs font-semibold text-heading">{item.sponsorId}</div>
+          <div className="text-[11px] text-muted">{item.sponsorName}</div>
+        </div>
+      ),
     },
     {
-      id: 'carry_forward',
-      title: 'Surplus Carry Forward',
-      value: `${(Math.abs(viewRoot.leftBV - viewRoot.rightBV) / 1000).toFixed(0)}k BV`,
-      subtitle: '',
-      change: '',
-      isPositive: true,
-      color: 'amber',
-      icon: RefreshCw,
+      key: 'level',
+      header: 'Level',
+      align: 'center',
+      sortable: true,
+      render: (item) => (
+        <span className="rounded-full bg-surface-soft px-2 py-0.5 text-xs font-mono text-heading">
+          L{item.level}
+        </span>
+      ),
+    },
+    {
+      key: 'directReferrals',
+      header: 'Direct Referrals',
+      align: 'center',
+      sortable: true,
+      render: (item) => (
+        <span className="text-[13px] font-semibold text-heading tabular-nums">
+          {item.directReferrals}
+        </span>
+      ),
+    },
+    {
+      key: 'totalBV',
+      header: 'Total BV',
+      align: 'right',
+      sortable: true,
+      render: (item) => (
+        <span className="text-[13px] font-semibold text-primary-700 tabular-nums">
+          {item.totalBV.toLocaleString()} BV
+        </span>
+      ),
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      align: 'right',
+      render: (item) => (
+        <TableActions
+          onView={() => setSelectedNode(item.node)}
+          viewTitle="Inspect Member"
+        />
+      ),
     },
   ]
 
-  // Rank styling helper
-  const getRankBadge = (rank: string) => {
-    if (rank.includes('Crown')) {
-      return {
-        badge: 'bg-amber-50 text-amber-700 border-amber-200/80',
-        dot: 'bg-amber-500',
-      }
+  const renderNodeBadge = (node: ReferralNode | null, key: string) => {
+    if (!node) {
+      return (
+        <div key={key} className="flex flex-col items-center text-center w-28">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-dashed border-border bg-surface-soft text-muted">
+            <UserPlus size={20} />
+          </div>
+          <span className="mt-1.5 text-xs font-medium text-muted">No User</span>
+          <span className="text-[11px] text-muted/70">Open Slot</span>
+        </div>
+      )
     }
-    if (rank.includes('Diamond')) {
-      return {
-        badge: 'bg-primary-50 text-primary-700 border-primary-200/80',
-        dot: 'bg-primary-500',
-      }
-    }
-    if (rank.includes('Platinum')) {
-      return {
-        badge: 'bg-sky-50 text-sky-700 border-sky-200/80',
-        dot: 'bg-sky-500',
-      }
-    }
-    if (rank.includes('Gold')) {
-      return {
-        badge: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
-        dot: 'bg-emerald-500',
-      }
-    }
-    return {
-      badge: 'bg-slate-100 text-slate-700 border-slate-200',
-      dot: 'bg-slate-400',
-    }
-  }
 
-  // Render a single clean avatar node in the tree
-  const renderAvatarNode = (
-    node: TreeNode,
-    leg?: 'Left' | 'Right',
-    isCurrentRoot: boolean = false
-  ) => {
-    const isSelected = selectedNode?.id === node.id
-    const config = getRankBadge(node.rank)
-    const hasChildren = !!node.leftChild || !!node.rightChild
-    // Smart side-floating placement so popover NEVER gets cut off by canvas borders or lower nodes
-    const isFloatingRight = isCurrentRoot || leg === 'Left'
-    const popoverPosition = isFloatingRight
-      ? 'left-full ml-4 -top-2'
-      : 'right-full mr-4 -top-2'
+    const isPartner = node.role === 'Partner' || node.role === 'Admin'
+    const circleStyle = isPartner
+      ? 'border-secondary bg-secondary-50 text-secondary-700'
+      : 'border-primary bg-primary-50 text-primary-700'
+    const textStyle = isPartner ? 'text-secondary-700' : 'text-primary-700'
 
     return (
-      <div className="relative flex flex-col items-center group cursor-pointer z-10 hover:z-50">
-        {/* Main Circular Avatar Node */}
-        <div
-          onClick={() => setSelectedNode(node)}
-          className={`relative flex items-center justify-center rounded-full transition-all duration-200 ${isCurrentRoot
-            ? 'h-16 w-16 p-1 bg-white shadow-md ring-2 ring-primary-500'
-            : 'h-13 w-13 p-0.5 bg-white shadow-xs group-hover:shadow-md'
-            } ${leg === 'Left'
-              ? 'ring-2 ring-primary-400 group-hover:ring-primary-600'
-              : leg === 'Right'
-                ? 'ring-2 ring-sky-400 group-hover:ring-sky-600'
-                : ''
-            } ${isSelected ? 'ring-4 ring-primary-500 ring-offset-2' : ''}`}
+      <div key={node.id} className="group relative flex flex-col items-center text-center w-32">
+        <button
+          type="button"
+          onClick={() => handleDrillDown(node)}
+          className={`flex h-14 w-14 items-center justify-center rounded-full border-2 shadow-xs transition-transform group-hover:scale-105 cursor-pointer ${circleStyle}`}
         >
-          <Avatar
-            name={node.name}
-            size={isCurrentRoot ? 'lg' : 'md'}
-            status="online"
-          />
+          <UserIcon size={22} strokeWidth={2} />
+        </button>
 
-          {/* Leg Pill Badge on Top Right of Avatar */}
-          {leg && (
-            <span
-              className={`absolute -top-1 -right-1.5 inline-flex items-center px-1.5 py-0.2 rounded-full text-[9px] font-medium border shadow-2xs ${leg === 'Left'
-                ? 'bg-primary-50 text-primary-700 border-primary-200'
-                : 'bg-sky-50 text-sky-700 border-sky-200'
-                }`}
-            >
-              {leg}
-            </span>
-          )}
-        </div>
-
-        {/* Name and ID Below Avatar */}
-        <div
+        <button
+          type="button"
           onClick={() => setSelectedNode(node)}
-          className="mt-2 flex flex-col items-center text-center max-w-[130px]"
+          className={`mt-1.5 text-xs font-semibold hover:underline cursor-pointer ${textStyle}`}
         >
-          <span className="text-xs font-medium text-slate-800 truncate w-full group-hover:text-primary-600 transition-colors">
-            {node.name}
-          </span>
-          <span className="text-[10px] font-mono text-slate-400">
+          {node.name}
+        </button>
+        <span className="text-[11px] font-mono text-muted">({node.id})</span>
+
+        {/* Hover popover matching mart/tree/user-tree */}
+        <div className="pointer-events-none absolute -top-28 left-1/2 z-20 hidden w-44 -translate-x-1/2 rounded-lg border border-border bg-surface p-2.5 text-left text-[11px] shadow-modal group-hover:block">
+          <div className="font-mono font-bold text-heading border-b border-border-subtle pb-1 mb-1">
             {node.id}
-          </span>
-          <span
-            className={`mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.2 text-[9px] font-normal border ${config.badge}`}
-          >
-            <span className={`h-1 w-1 rounded-full ${config.dot}`} />
-            {node.rank}
-          </span>
-        </div>
-
-        {/* Hover Details Popover Card (Side-Floating, Unclipped) */}
-        <div
-          className={`absolute ${popoverPosition} w-68 rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-200 z-50`}
-        >
-          {/* Subtle Pointer Arrow */}
-          <div
-            className={`absolute top-6 h-2.5 w-2.5 rotate-45 bg-white ${isFloatingRight
-              ? '-left-1.5 border-l border-b border-slate-200/90'
-              : '-right-1.5 border-r border-t border-slate-200/90'
-              }`}
-          />
-          {/* Header */}
-          <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-            <div className="flex items-center gap-2">
-              <Avatar name={node.name} size="sm" />
-              <div className="min-w-0">
-                <div className="text-xs font-medium text-slate-800 truncate">
-                  {node.name}
-                </div>
-                <div className="text-[10px] font-mono text-slate-400">
-                  {node.id}
-                </div>
-              </div>
-            </div>
-            <span
-              className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9px] font-normal ${config.badge}`}
-            >
-              <span className={`h-1 w-1 rounded-full ${config.dot}`} />
-              {node.rank}
-            </span>
           </div>
-
-          {/* Details Body */}
-          <div className="mt-2 space-y-1.5 text-[11px] font-normal">
-            <div className="flex justify-between text-slate-500">
-              <span>Placement:</span>
-              <span className="font-medium text-slate-700">
-                {leg ? `${leg} Leg` : 'Root Focus'}
-              </span>
-            </div>
-            <div className="flex justify-between text-slate-500">
-              <span>Direct Sponsor:</span>
-              <span className="font-medium text-slate-700 truncate max-w-[120px]">
-                {node.sponsorName || 'Dr. Sanjay Rao'}
-              </span>
-            </div>
-
-            {/* Volume Stats */}
-            <div className="mt-2 rounded-lg bg-slate-50 p-2 border border-slate-100 space-y-1">
-              <div className="flex justify-between text-[11px]">
-                <span className="text-primary-700 font-medium">Left Leg BV:</span>
-                <span className="font-medium text-slate-800">
-                  {(node.leftBV / 1000).toFixed(0)}k BV ({node.leftCount.toLocaleString()})
-                </span>
-              </div>
-              <div className="flex justify-between text-[11px]">
-                <span className="text-sky-700 font-medium">Right Leg BV:</span>
-                <span className="font-medium text-slate-800">
-                  {(node.rightBV / 1000).toFixed(0)}k BV ({node.rightCount.toLocaleString()})
-                </span>
-              </div>
-              <div className="flex justify-between text-[11px] pt-1 border-t border-slate-200/60">
-                <span className="text-emerald-700 font-medium">Matched Volume:</span>
-                <span className="font-medium text-emerald-800">
-                  {(Math.min(node.leftBV, node.rightBV) / 1000).toFixed(0)}k BV
-                </span>
-              </div>
-            </div>
+          <div className="flex justify-between text-muted">
+            <span>Total Downline:</span>
+            <span className="font-semibold text-heading">{node.totalDownline}</span>
           </div>
-
-          {/* Popover Action Buttons */}
-          <div className="mt-2.5 flex items-center justify-between gap-1.5 pt-2 border-t border-slate-100">
-            <button
-              onClick={(e) => {
-                e.stopPropagation()
-                setSelectedNode(node)
-              }}
-              className="flex-1 rounded-md bg-primary py-1 text-[11px] font-normal text-white hover:bg-slate-200 transition-colors text-center cursor-pointer"
-            >
-              Full Profile
-            </button>
-            {hasChildren && !isCurrentRoot && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation()
-                  handleDrillDown(node)
-                }}
-                className="flex-1 rounded-md bg-primary-50 py-1 text-[11px] font-medium text-primary-700 hover:bg-primary-100 transition-colors text-center border border-primary-200/60 cursor-pointer"
-              >
-                Drill Down
-              </button>
-            )}
+          <div className="flex justify-between text-muted">
+            <span>Total BV:</span>
+            <span className="font-semibold text-primary-700">{node.totalBV.toLocaleString()}</span>
+          </div>
+          <div className="flex justify-between text-muted">
+            <span>My Business:</span>
+            <span className="font-semibold text-heading">{node.myBusiness.toLocaleString()}</span>
           </div>
         </div>
       </div>
     )
   }
 
-  // Render open placement slot for unfilled positions
-  const renderOpenSlot = (leg: 'Left' | 'Right') => (
-    <div
-      onClick={() =>
-        alert(
-          `Open placement slot selected on ${leg} Leg. You can register a new partner directly under this position.`
-        )
-      }
-      className="flex flex-col items-center cursor-pointer group z-10"
-    >
-      <div className="flex h-13 w-13 items-center justify-center rounded-full border-2 border-dashed border-slate-300 bg-white text-slate-400 group-hover:border-primary-400 group-hover:bg-primary-50/50 group-hover:text-primary-600 shadow-2xs transition-all">
-        <UserPlus size={16} strokeWidth={1.75} />
-      </div>
-      <div className="mt-2 flex flex-col items-center text-center">
-        <span className="text-xs font-normal text-slate-500 group-hover:text-primary-600 transition-colors">
-          Open Slot
-        </span>
-        <span className="text-[10px] text-slate-400">
-          {leg} Leg
-        </span>
-      </div>
-    </div>
-  )
-
-  // Flatten tree for Matrix List view
-  const flatMembers = useMemo(() => {
-    return flattenTree(binaryGenealogyRoot)
-  }, [])
-
-  // Columns for the Matrix Table View
-  const tableColumns: Column<FlatMemberItem>[] = [
-    {
-      key: 'id',
-      header: 'Member ID',
-      className: 'w-28',
-      render: (item) => (
-        <span className="font-[11px] text-xs font-normal text-slate-600  px-2 py-0.5 rounded">
-          {item.id}
-        </span>
-      ),
-    },
-    {
-      key: 'name',
-      header: 'Distributor Name',
-      render: (item) => (
-        <div className="flex items-center gap-2.5">
-          <Avatar name={item.name} size="sm" />
-          <div>
-            <div className="text-xs font-medium text-slate-800">{item.name}</div>
-            <div className="text-[11px] text-slate-400">Joined {item.joinDate}</div>
-          </div>
-        </div>
-      ),
-    },
-    {
-      key: 'placementLeg',
-      header: 'Binary Leg',
-      render: (item) => (
-        <span
-          className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-normal border ${item.placementLeg === 'Left'
-            ? 'bg-primary-50 text-primary-700 border-primary-200/70'
-            : item.placementLeg === 'Right'
-              ? 'bg-sky-50 text-sky-700 border-sky-200/70'
-              : 'bg-slate-100 text-slate-700 border-slate-200'
-            }`}
-        >
-          {item.placementLeg}
-        </span>
-      ),
-    },
-    {
-      key: 'level',
-      header: 'Tree Level',
-      render: (item) => (
-        <span className="text-xs font-normal text-slate-600">
-          {item.level === 0 ? 'Root' : `Level ${item.level}`}
-        </span>
-      ),
-    },
-    {
-      key: 'sponsorName',
-      header: 'Direct Sponsor',
-      render: (item) => (
-        <div>
-          <div className="text-xs text-slate-700">{item.sponsorName}</div>
-          <div className="text-[10px] font-mono text-slate-400">{item.sponsorId}</div>
-        </div>
-      ),
-    },
-    {
-      key: 'rank',
-      header: 'Rank',
-      render: (item) => {
-        const config = getRankBadge(item.rank)
-        return (
-          <span
-            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-normal ${config.badge}`}
-          >
-            <span className={`h-1.5 w-1.5 rounded-full ${config.dot}`} />
-            {item.rank}
-          </span>
-        )
-      },
-    },
-    {
-      key: 'leftBV',
-      header: 'Left BV (Team)',
-      render: (item) => (
-        <span className="text-xs font-medium text-primary-700 tabular-nums">
-          {(item.leftBV / 1000).toFixed(0)}k BV ({item.leftCount})
-        </span>
-      ),
-    },
-    {
-      key: 'rightBV',
-      header: 'Right BV (Team)',
-      render: (item) => (
-        <span className="text-xs font-medium text-sky-700 tabular-nums">
-          {(item.rightBV / 1000).toFixed(0)}k BV ({item.rightCount})
-        </span>
-      ),
-    },
-    {
-      key: 'actions',
-      header: 'Action',
-      align: 'right',
-      render: (item) => (
-        <div className="flex items-center justify-end gap-1.5">
-          <button
-            onClick={() => setSelectedNode(item.node)}
-            className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-800 transition-colors cursor-pointer"
-            title="Inspect Partner"
-          >
-            <Eye size={13} />
-          </button>
-          <button
-            onClick={() => {
-              handleDrillDown(item.node)
-              setViewMode('tree')
-            }}
-            className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-primary-50 border border-primary-100 text-primary-600 hover:bg-primary-100 transition-colors cursor-pointer"
-            title="View in Tree"
-          >
-            <Network size={13} />
-          </button>
-        </div>
-      ),
-    },
+  // Build 3-slot level 1 and 3-slot level 2 under each (matching mart/tree/user-tree 3-leg layout)
+  const level1Slots: (ReferralNode | null)[] = [
+    viewRoot.children[0] ?? null,
+    viewRoot.children[1] ?? null,
+    viewRoot.children[2] ?? null,
   ]
 
   return (
-    <div className="space-y-6">
-      {/* Page Title & Search Controls */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-5">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between animate-fade-up">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-medium tracking-tight text-slate-800">
-              Binary Tree & Matrix
-            </h1>
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-normal text-emerald-700 border border-emerald-100">
-              <Sparkles size={11} />
-              Auto Balance Active
-            </span>
-          </div>
-          <p className="text-sm font-normal text-slate-500 mt-1">
-            Visual organizational structure, left/right spillover placement, and matching volume
+          <h1 className="text-lg font-semibold tracking-tight text-heading">
+            User Tree
+          </h1>
+          <p className="text-xs text-muted mt-0.5">
+            Click any member icon to view their referrals, or click their name for details
           </p>
         </div>
 
-        {/* Search & View Mode Switcher */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* View Mode Toggle */}
-          <div className="inline-flex rounded-lg border border-slate-200/90 bg-white p-0.5 text-xs font-normal shadow-2xs">
-            <button
-              onClick={() => setViewMode('tree')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 transition-colors cursor-pointer ${viewMode === 'tree'
-                ? 'bg-slate-100 text-slate-900 font-medium'
-                : 'text-slate-500 hover:text-slate-800'
-                }`}
-            >
-              <Network size={14} />
-              <span>Tree View</span>
-            </button>
-            <button
-              onClick={() => setViewMode('table')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 transition-colors cursor-pointer ${viewMode === 'table'
-                ? 'bg-slate-100 text-slate-900 font-medium'
-                : 'text-slate-500 hover:text-slate-800'
-                }`}
-            >
-              <TableIcon size={14} />
-              <span>Matrix List</span>
-            </button>
-          </div>
+        <div className="inline-flex rounded-lg border border-border bg-surface p-0.5 self-start">
+          <button
+            type="button"
+            onClick={() => setViewMode('tree')}
+            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              viewMode === 'tree'
+                ? 'bg-primary text-white'
+                : 'text-muted hover:text-heading'
+            }`}
+          >
+            <Network size={13} />
+            Tree View
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode('table')}
+            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              viewMode === 'table'
+                ? 'bg-primary text-white'
+                : 'text-muted hover:text-heading'
+            }`}
+          >
+            <TableIcon size={13} />
+            List View
+          </button>
         </div>
       </div>
 
-      {/* Top Global StatCards Grid */}
-      <div className="animate-fade-up">
-        <StatCardGrid stats={genealogyStats} />
+      {/* Legend + Search by User ID (matching mart/tree/user-tree) */}
+      <div className="grid grid-cols-1 gap-4 rounded-xl border border-border bg-surface p-4 lg:grid-cols-2 lg:items-center">
+        <div className="flex flex-wrap items-center gap-6">
+          <div className="flex items-center gap-2 text-xs font-medium text-heading">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-primary bg-primary-50 text-primary-700">
+              <UserIcon size={14} />
+            </span>
+            <span>User</span>
+          </div>
+          <div className="flex items-center gap-2 text-xs font-medium text-heading">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-secondary bg-secondary-50 text-secondary-700">
+              <UserIcon size={14} />
+            </span>
+            <span>Partners</span>
+          </div>
+          <div className="flex items-center gap-2 text-xs font-medium text-muted">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-dashed border-border bg-surface-soft text-muted">
+              <UserPlus size={14} />
+            </span>
+            <span>No User</span>
+          </div>
+        </div>
+
+        <form onSubmit={handleSearchUserId} className="flex flex-wrap items-center gap-2 lg:justify-end">
+          <label className="text-xs font-medium text-muted">Enter User ID</label>
+          <input
+            type="text"
+            value={searchId}
+            onChange={(e) => setSearchId(e.target.value)}
+            placeholder="e.g. AG260201"
+            className="input-field w-44"
+          />
+          <Button type="submit" size="sm" variant="optional" icon={<Search size={13} />}>
+            Search
+          </Button>
+          <Button type="button" size="sm" variant="secondary" icon={<RotateCcw size={13} />} onClick={handleResetToRoot}>
+            Reset
+          </Button>
+        </form>
       </div>
 
-      {/* Main Content Area */}
+      {searchError && (
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-700">
+          {searchError}
+        </div>
+      )}
+
+      {/* Breadcrumbs */}
+      <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-border bg-surface px-4 py-2 text-xs">
+        {breadcrumbs.map((crumb, idx) => (
+          <React.Fragment key={crumb.id}>
+            {idx > 0 && <ChevronRight size={13} className="text-muted" />}
+            <button
+              type="button"
+              onClick={() => handleBreadcrumbClick(crumb, idx)}
+              className={`rounded-md px-2 py-1 font-medium cursor-pointer ${
+                idx === breadcrumbs.length - 1
+                  ? 'bg-primary-50 text-primary-700'
+                  : 'text-muted hover:bg-surface-soft hover:text-heading'
+              }`}
+            >
+              {crumb.name}
+            </button>
+          </React.Fragment>
+        ))}
+      </div>
+
       {viewMode === 'tree' ? (
-        <div className="rounded-xl border border-slate-200/90 bg-white shadow-2xs overflow-hidden">
-          {/* Unified Card Header: Breadcrumb Navigation & Tree Canvas Toolbar */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200/80 bg-white px-5 py-3.5">
-            {/* Breadcrumb trail */}
-            <div className="flex flex-wrap items-center gap-1.5 text-xs">
-              {breadcrumbs.map((crumb, idx) => {
-                const isLast = idx === breadcrumbs.length - 1
+        <div className="overflow-x-auto rounded-xl border border-border bg-surface p-8">
+          <div className="flex min-w-[960px] flex-col items-center">
+            {/* Root Node */}
+            {renderNodeBadge(viewRoot, viewRoot.id)}
+
+            {/* Connector from Root to 3 Level-1 Slots */}
+            <div className="h-6 w-px bg-border" />
+            <div className="relative flex w-full max-w-4xl justify-around pt-6">
+              <div
+                className="absolute top-0 h-px bg-border"
+                style={{ left: '16.66%', right: '16.66%' }}
+              />
+
+              {level1Slots.map((child, idx) => {
+                const level2Slots: (ReferralNode | null)[] = child
+                  ? [
+                      child.children[0] ?? null,
+                      child.children[1] ?? null,
+                      child.children[2] ?? null,
+                    ]
+                  : [null, null, null]
+
                 return (
-                  <React.Fragment key={crumb.id}>
-                    {idx > 0 && <span className="text-slate-300">/</span>}
-                    <button
-                      onClick={() => handleBreadcrumbClick(crumb, idx)}
-                      disabled={isLast}
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs transition-colors cursor-pointer ${isLast
-                        ? 'bg-primary-50 text-primary-700 font-medium border border-primary-200/60'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-normal'
-                        }`}
-                    >
-                      <span>{idx === 0 ? 'Home Root' : crumb.name}</span>
-                      <span className="font-mono text-[10px] text-slate-400">({crumb.id})</span>
-                    </button>
-                  </React.Fragment>
+                  <div key={child?.id ?? `empty-l1-${idx}`} className="relative flex flex-col items-center">
+                    <div className="absolute -top-6 h-6 w-px bg-border" />
+                    {renderNodeBadge(child, `l1-${idx}`)}
+
+                    {/* Level 2 (3 slots under each Level-1 node) */}
+                    {child && (
+                      <>
+                        <div className="h-5 w-px bg-border" />
+                        <div className="relative flex items-start justify-center gap-3 pt-5">
+                          <div
+                            className="absolute top-0 h-px bg-border"
+                            style={{ left: '16.66%', right: '16.66%' }}
+                          />
+                          {level2Slots.map((grandChild, gIdx) => (
+                            <div
+                              key={grandChild?.id ?? `empty-l2-${idx}-${gIdx}`}
+                              className="relative flex flex-col items-center"
+                            >
+                              <div className="absolute -top-5 h-5 w-px bg-border" />
+                              {renderNodeBadge(grandChild, `l2-${idx}-${gIdx}`)}
+                            </div>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                  </div>
                 )
               })}
-
-              {breadcrumbs.length > 1 && (
-                <button
-                  onClick={handleResetToRoot}
-                  className="ml-2 inline-flex items-center gap-1 text-[11px] text-primary-600 hover:text-primary-800 transition-colors font-medium cursor-pointer"
-                >
-                  <RotateCcw size={11} />
-                  <span>Reset to Top</span>
-                </button>
-              )}
-            </div>
-
-            {/* Tree Controls: Leg Filter & Zoom */}
-            <div className="flex items-center gap-2.5">
-              {/* Leg View Filter */}
-              <div className="inline-flex rounded-lg border border-slate-200/90 bg-slate-50/70 p-0.5 text-xs font-normal">
-                <button
-                  onClick={() => setActiveLegView('both')}
-                  className={`rounded-md px-2 py-1 transition-colors cursor-pointer ${activeLegView === 'both'
-                    ? 'bg-white text-slate-900 font-medium shadow-2xs'
-                    : 'text-slate-500 hover:text-slate-900'
-                    }`}
-                >
-                  Full Tree
-                </button>
-                <button
-                  onClick={() => setActiveLegView('left')}
-                  className={`rounded-md px-2 py-1 transition-colors cursor-pointer ${activeLegView === 'left'
-                    ? 'bg-white text-slate-900 font-medium shadow-2xs'
-                    : 'text-slate-500 hover:text-slate-900'
-                    }`}
-                >
-                  Left Only
-                </button>
-                <button
-                  onClick={() => setActiveLegView('right')}
-                  className={`rounded-md px-2 py-1 transition-colors cursor-pointer ${activeLegView === 'right'
-                    ? 'bg-white text-slate-900 font-medium shadow-2xs'
-                    : 'text-slate-500 hover:text-slate-900'
-                    }`}
-                >
-                  Right Only
-                </button>
-              </div>
-
-              {/* Zoom Controls */}
-              <div className="flex items-center gap-1 rounded-lg border border-slate-200/90 bg-white p-1 shadow-2xs">
-                <button
-                  onClick={() => setZoomLevel((prev) => Math.max(70, prev - 10))}
-                  className="rounded p-1 text-slate-500 hover:bg-slate-100 cursor-pointer"
-                  title="Zoom Out"
-                >
-                  <ZoomOut size={14} />
-                </button>
-                <span className="px-1 text-[11px] font-mono text-slate-600 min-w-8 text-center">
-                  {zoomLevel}%
-                </span>
-                <button
-                  onClick={() => setZoomLevel((prev) => Math.min(130, prev + 10))}
-                  className="rounded p-1 text-slate-500 hover:bg-slate-100 cursor-pointer"
-                  title="Zoom In"
-                >
-                  <ZoomIn size={14} />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Unified Card Body: Interactive Tree Canvas */}
-          <div className="relative overflow-x-auto bg-slate-50/50 p-8 pt-12 pb-20 min-h-[620px]">
-            <div
-              className="flex flex-col items-center transition-transform duration-200 min-w-[1040px]"
-              style={{ transform: `scale(${zoomLevel / 100})`, transformOrigin: 'top center' }}
-            >
-              {/* Level 0: View Root Node */}
-              <div className="relative z-20">
-                {renderAvatarNode(viewRoot, undefined, true)}
-              </div>
-
-              {/* Connector lines from Level 0 to Level 1 */}
-              <div
-                className={`relative w-full h-16 flex items-center justify-center ${activeLegView === 'both' ? 'max-w-[960px]' : 'max-w-[460px]'
-                  }`}
-              >
-                {activeLegView === 'both' ? (
-                  <>
-                    {/* Vertical stem down from root */}
-                    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-0.5 h-8 bg-slate-300" />
-                    {/* Horizontal branch line */}
-                    <div className="absolute top-8 left-1/4 right-1/4 h-0.5 bg-slate-300" />
-                    {/* Left stem down to child */}
-                    <div className="absolute top-8 left-1/4 -translate-x-1/2 w-0.5 h-8 bg-primary-400" />
-                    {/* Right stem down to child */}
-                    <div className="absolute top-8 right-1/4 translate-x-1/2 w-0.5 h-8 bg-sky-400" />
-                  </>
-                ) : (
-                  <div className="w-0.5 h-16 bg-slate-300" />
-                )}
-              </div>
-
-              {/* Level 1: Left & Right Branches */}
-              <div
-                className={`flex w-full ${activeLegView === 'both'
-                  ? 'max-w-[960px] justify-between'
-                  : 'max-w-[460px] justify-center'
-                  } relative z-10 px-4`}
-              >
-                {/* Left Subtree */}
-                {(activeLegView === 'both' || activeLegView === 'left') && (
-                  <div className="w-[460px] flex flex-col items-center">
-                    <div className="flex justify-center w-full">
-                      {viewRoot.leftChild ? (
-                        renderAvatarNode(viewRoot.leftChild, 'Left')
-                      ) : (
-                        renderOpenSlot('Left')
-                      )}
-                    </div>
-
-                    {/* Connectors to Level 2 under Left */}
-                    {viewRoot.leftChild && (
-                      <>
-                        <div className="relative w-full max-w-[420px] h-16 flex items-center justify-center">
-                          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-0.5 h-8 bg-slate-300" />
-                          <div className="absolute top-8 left-1/4 right-1/4 h-0.5 bg-slate-300" />
-                          <div className="absolute top-8 left-1/4 -translate-x-1/2 w-0.5 h-8 bg-primary-400" />
-                          <div className="absolute top-8 right-1/4 translate-x-1/2 w-0.5 h-8 bg-sky-400" />
-                        </div>
-
-                        {/* Level 2 Children under Left */}
-                        <div className="flex w-full max-w-[440px]">
-                          <div className="w-1/2 flex justify-center">
-                            {viewRoot.leftChild.leftChild ? (
-                              renderAvatarNode(viewRoot.leftChild.leftChild, 'Left')
-                            ) : (
-                              renderOpenSlot('Left')
-                            )}
-                          </div>
-                          <div className="w-1/2 flex justify-center">
-                            {viewRoot.leftChild.rightChild ? (
-                              renderAvatarNode(viewRoot.leftChild.rightChild, 'Right')
-                            ) : (
-                              renderOpenSlot('Right')
-                            )}
-                          </div>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                )}
-
-                {/* Right Subtree */}
-                {(activeLegView === 'both' || activeLegView === 'right') && (
-                  <div className="w-[460px] flex flex-col items-center">
-                    <div className="flex justify-center w-full">
-                      {viewRoot.rightChild ? (
-                        renderAvatarNode(viewRoot.rightChild, 'Right')
-                      ) : (
-                        renderOpenSlot('Right')
-                      )}
-                    </div>
-
-                    {/* Connectors to Level 2 under Right */}
-                    {viewRoot.rightChild && (
-                      <>
-                        <div className="relative w-full max-w-[420px] h-16 flex items-center justify-center">
-                          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-0.5 h-8 bg-slate-300" />
-                          <div className="absolute top-8 left-1/4 right-1/4 h-0.5 bg-slate-300" />
-                          <div className="absolute top-8 left-1/4 -translate-x-1/2 w-0.5 h-8 bg-primary-400" />
-                          <div className="absolute top-8 right-1/4 translate-x-1/2 w-0.5 h-8 bg-sky-400" />
-                        </div>
-
-                        {/* Level 2 Children under Right */}
-                        <div className="flex w-full max-w-[440px]">
-                          <div className="w-1/2 flex justify-center">
-                            {viewRoot.rightChild.leftChild ? (
-                              renderAvatarNode(viewRoot.rightChild.leftChild, 'Left')
-                            ) : (
-                              renderOpenSlot('Left')
-                            )}
-                          </div>
-                          <div className="w-1/2 flex justify-center">
-                            {viewRoot.rightChild.rightChild ? (
-                              renderAvatarNode(viewRoot.rightChild.rightChild, 'Right')
-                            ) : (
-                              renderOpenSlot('Right')
-                            )}
-                          </div>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Unified Card Footer: Bottom Canvas Legend */}
-            <div className="mt-8 flex flex-wrap items-center justify-between border-t border-slate-200/70 pt-4 text-xs font-normal text-slate-500">
-              <div className="flex items-center gap-4">
-                <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-primary-500" />
-                  <span>Left Leg (Primary)</span>
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-sky-500" />
-                  <span>Right Leg (Sky)</span>
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full border border-dashed border-slate-400 bg-white" />
-                  <span>Open Placement Slot</span>
-                </span>
-              </div>
-              <div className="flex items-center gap-1.5 text-primary-600 font-normal">
-                <Info size={13} />
-                <span>Click "Drill Down" on any card to view its sub-matrix</span>
-              </div>
             </div>
           </div>
         </div>
       ) : (
-        /* Matrix Table View */
-        <div className="animate-fade-up">
-          <DataTable<FlatMemberItem>
-            title=""
-            data={flatMembers}
-            columns={tableColumns}
-            keyExtractor={(item) => item.id}
-            searchPlaceholder="Search ID, name, sponsor..."
-            searchKeys={['id', 'name', 'sponsorName', 'rank']}
-            pageSize={10}
-          />
-        </div>
+        <DataTable
+          data={networkMembersOnly}
+          columns={tableColumns}
+          keyExtractor={(item) => item.id}
+          searchPlaceholder="Search by ID, name, or sponsor..."
+          searchKeys={['id', 'name', 'sponsorId', 'sponsorName', 'role']}
+          filterTabs={[
+            { label: 'All Members', filterFn: () => true },
+            { label: 'Partners', filterFn: (item) => item.role === 'Partner' },
+            { label: 'Users', filterFn: (item) => item.role === 'User' },
+          ]}
+        />
       )}
 
-      {/* Partner Inspector Modal */}
       {selectedNode && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          {/* Backdrop */}
-          <div
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"
-            onClick={() => setSelectedNode(null)}
-          />
-
-          {/* Modal Dialog */}
-          <div className="relative w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl z-10 animate-fade-up">
-            {/* Header */}
-            <div className="flex items-start justify-between border-b border-slate-100 pb-4">
-              <div className="flex items-center gap-3">
-                <Avatar name={selectedNode.name} size="lg" status="online" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-xs p-4">
+          <div className="w-full max-w-md rounded-xl border border-border bg-surface p-5 shadow-modal animate-fade-up">
+            <div className="flex items-center justify-between border-b border-border-subtle pb-3">
+              <div className="flex items-center gap-2.5">
+                <Avatar name={selectedNode.name} size="md" />
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-base font-medium text-slate-800">
-                      {selectedNode.name}
-                    </h3>
-                    <span className="rounded bg-primary-50 px-2 py-0.5 text-xs font-mono text-primary-700 border border-primary-100">
-                      {selectedNode.id}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 mt-1">
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-normal ${getRankBadge(selectedNode.rank).badge
-                        }`}
-                    >
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${getRankBadge(selectedNode.rank).dot
-                          }`}
-                      />
-                      {selectedNode.rank}
-                    </span>
-                    <span className="text-xs text-slate-400">
-                      • Joined {selectedNode.joinDate || 'Jan 2024'}
-                    </span>
-                  </div>
+                  <h3 className="text-base font-semibold text-heading">
+                    {selectedNode.name}
+                  </h3>
+                  <p className="text-xs font-mono text-primary">{selectedNode.id}</p>
                 </div>
               </div>
-
               <button
+                type="button"
                 onClick={() => setSelectedNode(null)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors cursor-pointer"
+                className="rounded-md p-1 text-muted hover:bg-surface-soft cursor-pointer"
               >
-                <X size={18} />
+                <X size={16} />
               </button>
             </div>
 
-            {/* Modal Body */}
-            <div className="mt-5 space-y-4 text-xs font-normal">
-              {/* Sponsor & Placement Meta */}
-              <div className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3.5 border border-slate-100">
-                <div>
-                  <div className="text-[11px] text-slate-400">Direct Sponsor</div>
-                  <div className="text-xs font-medium text-slate-800 mt-0.5">
-                    {selectedNode.sponsorName || 'Dr. Sanjay Rao'}
-                  </div>
-                  <div className="font-mono text-[10px] text-slate-400">
-                    {selectedNode.sponsorId || 'SKB-ROOT'}
-                  </div>
-                </div>
-
-                <div>
-                  <div className="text-[11px] text-slate-400">Placement Position</div>
-                  <div className="text-xs font-medium text-slate-800 mt-0.5">
-                    {selectedNode.placementLeg ? `${selectedNode.placementLeg} Leg` : 'Root'}
-                  </div>
-                  <div className="text-[10px] text-emerald-600">Active & Qualified</div>
-                </div>
-              </div>
-
-              {/* Volume & Matching Performance */}
+            <div className="grid grid-cols-2 gap-4 py-4 text-xs">
               <div>
-                <div className="text-xs font-medium text-slate-700 mb-2">
-                  Binary Volume Breakdown
-                </div>
-                <div className="grid grid-cols-3 gap-2.5 text-center">
-                  <div className="rounded-lg border border-slate-200/80 p-2.5 bg-white">
-                    <div className="text-[10px] text-slate-400">Left Leg BV</div>
-                    <div className="text-sm font-medium text-primary-700 mt-0.5">
-                      {selectedNode.leftBV.toLocaleString()}
-                    </div>
-                    <div className="text-[10px] text-slate-400 mt-0.5">
-                      {selectedNode.leftCount.toLocaleString()} partners
-                    </div>
-                  </div>
-
-                  <div className="rounded-lg border border-slate-200/80 p-2.5 bg-white">
-                    <div className="text-[10px] text-slate-400">Right Leg BV</div>
-                    <div className="text-sm font-medium text-sky-700 mt-0.5">
-                      {selectedNode.rightBV.toLocaleString()}
-                    </div>
-                    <div className="text-[10px] text-slate-400 mt-0.5">
-                      {selectedNode.rightCount.toLocaleString()} partners
-                    </div>
-                  </div>
-
-                  <div className="rounded-lg border border-emerald-200 p-2.5 bg-emerald-50/50">
-                    <div className="text-[10px] text-emerald-700">Matched Pairs</div>
-                    <div className="text-sm font-medium text-emerald-800 mt-0.5">
-                      {Math.min(selectedNode.leftBV, selectedNode.rightBV).toLocaleString()}
-                    </div>
-                    <div className="text-[10px] text-emerald-600 mt-0.5">1:1 qualified</div>
-                  </div>
-                </div>
+                <span className="text-muted block font-medium">Role</span>
+                <span className="mt-1 font-semibold text-heading block">
+                  {selectedNode.role}
+                </span>
               </div>
-
-              {/* Direct Link Copier */}
-              <div className="rounded-lg border border-slate-200/80 p-3 bg-white flex items-center justify-between gap-2">
-                <div>
-                  <div className="text-[11px] text-slate-500 font-normal">
-                    Distributor Referral Placement Link
-                  </div>
-                  <div className="font-mono text-[10px] text-slate-400 truncate max-w-[280px]">
-                    https://sukhibava.org/join?ref={selectedNode.id}
-                  </div>
-                </div>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => handleCopy(`https://sukhibava.org/join?ref=${selectedNode.id}`)}
-                  icon={copiedId ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
-                >
-                  {copiedId ? 'Copied' : 'Copy'}
-                </Button>
+              <div>
+                <span className="text-muted block font-medium">Total Downline</span>
+                <span className="mt-1 font-semibold text-heading tabular-nums block">
+                  {selectedNode.totalDownline}
+                </span>
+              </div>
+              <div>
+                <span className="text-muted block font-medium">Total BV</span>
+                <span className="mt-1 font-semibold text-primary-700 tabular-nums block">
+                  {selectedNode.totalBV.toLocaleString()} BV
+                </span>
+              </div>
+              <div>
+                <span className="text-muted block font-medium">My Business</span>
+                <span className="mt-1 font-semibold text-heading tabular-nums block">
+                  {selectedNode.myBusiness.toLocaleString()} BV
+                </span>
+              </div>
+              <div>
+                <span className="text-muted block font-medium">Phone</span>
+                <span className="mt-1 font-medium text-heading block">
+                  {selectedNode.phone || '—'}
+                </span>
+              </div>
+              <div>
+                <span className="text-muted block font-medium">Referred By</span>
+                <span className="mt-1 font-mono font-semibold text-primary block">
+                  {selectedNode.sponsorId || 'ROOT'}
+                </span>
+                <span className="text-[11px] text-muted block">
+                  {selectedNode.sponsorName || 'System'}
+                </span>
               </div>
             </div>
 
-            {/* Modal Footer Actions */}
-            <div className="mt-6 flex items-center justify-end gap-2.5 border-t border-slate-100 pt-4">
-              <Button size="sm" variant="secondary" onClick={() => setSelectedNode(null)}>
+            <div className="flex justify-end gap-2 border-t border-border-subtle pt-3">
+              <Button size="sm" variant="ghost" onClick={() => setSelectedNode(null)}>
                 Close
               </Button>
               <Button
                 size="sm"
                 variant="primary"
-                icon={<Network size={14} />}
                 onClick={() => {
                   handleDrillDown(selectedNode)
                   setSelectedNode(null)
-                  setViewMode('tree')
                 }}
               >
-                Focus Tree on this Member
+                Open Tree Here
               </Button>
             </div>
           </div>

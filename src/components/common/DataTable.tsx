@@ -25,7 +25,6 @@ export interface DataTableProps<T> {
 }
 
 export function DataTable<T>({
-  title,
   data,
   columns,
   keyExtractor,
@@ -71,22 +70,17 @@ export function DataTable<T>({
   }, [searchFiltered, currentPage, pageSize])
 
   return (
-    <Card padding="none" className="overflow-hidden">
+    <Card padding="none" className="rounded-lg overflow-hidden">
       {/* Table Header with Search & Filters */}
-      {(title || searchKeys || filterTabs || headerActions) && (
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 p-4 sm:p-4">
-          {/* Left: Title & Search Bar */}
-          <div className="flex flex-1 items-center gap-3">
-            {title && (
-              <h3 className="text-sm font-medium text-slate-800 shrink-0">
-                {title}
-              </h3>
-            )}
+      {(searchKeys || filterTabs || headerActions) && (
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border p-5">
+          {/* Left: Search Bar */}
+          <div className="flex flex-1 items-center">
             {searchKeys && searchKeys.length > 0 && (
               <div className="relative w-full sm:w-64">
                 <Search
-                  size={14}
-                  className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+                  size={15}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
                 />
                 <input
                   type="text"
@@ -96,14 +90,14 @@ export function DataTable<T>({
                     setCurrentPage(1)
                   }}
                   placeholder={searchPlaceholder}
-                  className="w-full rounded-md border border-slate-200/80 bg-slate-50/70 py-2 pl-8 pr-3 text-xs font-normal text-slate-700 placeholder-slate-400 transition-all focus:border-primary-400 focus:bg-white focus:outline-none"
+                  className="input-field pl-9 pr-3"
                 />
               </div>
             )}
           </div>
 
           {/* Right: Filter Dropdown & Other Actions */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-3 shrink-0">
             {filterTabs && filterTabs.length > 0 && (
               <div className="relative inline-flex items-center">
                 <select
@@ -112,7 +106,7 @@ export function DataTable<T>({
                     setActiveTabIdx(Number(e.target.value))
                     setCurrentPage(1)
                   }}
-                  className="appearance-none rounded-lg border border-slate-200/80 bg-white py-1.5 pl-3 pr-8 text-xs font-normal text-slate-700 transition-colors hover:border-slate-300 focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-50 shadow-2xs cursor-pointer"
+                  className="input-field appearance-none pr-8 cursor-pointer"
                 >
                   {filterTabs.map((tab, idx) => (
                     <option key={tab.label} value={idx}>
@@ -121,9 +115,9 @@ export function DataTable<T>({
                   ))}
                 </select>
                 <ChevronDown
-                  size={13}
+                  size={14}
                   strokeWidth={1.75}
-                  className="pointer-events-none absolute right-2.5 text-slate-400"
+                  className="pointer-events-none absolute right-2.5 text-muted"
                 />
               </div>
             )}
@@ -134,9 +128,9 @@ export function DataTable<T>({
 
       {/* Table Content */}
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-[13px]">
+        <table className="data-table w-full text-sm">
           <thead>
-            <tr className="border-b border-slate-200/80 bg-slate-50/75 text-xs font-medium text-slate-600">
+            <tr className="border-b border-border bg-surface-soft">
               {columns.map((col) => {
                 const alignClass =
                   col.align === 'center'
@@ -148,7 +142,7 @@ export function DataTable<T>({
                 return (
                   <th
                     key={col.key}
-                    className={`py-3.5 px-4 ${alignClass} font-medium text-slate-600 ${col.className || ''}`}
+                    className={`px-4 py-3 ${alignClass} text-heading/75 ${col.className || ''}`}
                   >
                     <span>{col.header}</span>
                   </th>
@@ -156,12 +150,12 @@ export function DataTable<T>({
               })}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 font-normal text-slate-600">
+          <tbody className="divide-y divide-border text-text">
             {paginatedData.length > 0 ? (
               paginatedData.map((item, rowIdx) => (
                 <tr
                   key={keyExtractor(item)}
-                  className="transition-colors hover:bg-slate-50/60"
+                  className="transition-colors hover:bg-primary-50"
                 >
                   {columns.map((col) => {
                     const alignClass =
@@ -174,7 +168,7 @@ export function DataTable<T>({
                     return (
                       <td
                         key={col.key}
-                        className={`py-3.5 px-4 ${alignClass} ${col.className || ''}`}
+                        className={`px-4 py-3.5 ${alignClass} ${col.className || ''}`}
                       >
                         {col.render
                           ? col.render(item, rowIdx)
@@ -188,9 +182,12 @@ export function DataTable<T>({
               <tr>
                 <td
                   colSpan={columns.length}
-                  className="py-10 text-center text-xs font-normal text-slate-400"
+                  className="px-4 py-12 text-center"
                 >
-                  No matching entries found
+                  <div className="flex flex-col items-center gap-2">
+                    <Search className="h-8 w-8 text-subtle/50" />
+                    <p className="text-sm font-medium text-muted">No matching entries found</p>
+                  </div>
                 </td>
               </tr>
             )}

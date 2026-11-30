@@ -24,7 +24,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
   })
 
   return (
-    <div className="h-screen w-full flex overflow-hidden bg-slate-50/60 text-slate-800 antialiased">
+    <div className="h-screen w-full flex overflow-hidden bg-page text-text antialiased">
       {/* Sidebar (Not rendered when viewing Profile) */}
       {/* {!isProfile && ( */}
       <Sidebar

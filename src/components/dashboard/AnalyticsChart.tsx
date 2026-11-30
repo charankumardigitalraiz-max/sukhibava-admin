@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { TrendingUp } from 'lucide-react'
 import type { ChartDataPoint } from '../../types/dashboard'
 import { Card } from '../common/Card'
 
@@ -95,34 +96,44 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
   return (
     <Card padding="lg" className="flex flex-col justify-between transition-all duration-300">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
-        <h3 className="text-sm font-medium text-slate-800">
-          Network Growth
-        </h3>
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border-subtle">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary-50 border border-primary-200 text-primary">
+            <TrendingUp size={14} strokeWidth={2} />
+          </div>
+          <div>
+            <h3 className="text-sm font-semibold text-heading leading-tight">
+              Product Sales & BV
+            </h3>
+            {/* <p className="text-[11px] text-muted leading-tight">
+              Product sales (₹k) vs BV generated
+            </p> */}
+          </div>
+        </div>
 
         <div className="flex items-center gap-3">
           {/* Legend */}
-          {/* <div className="hidden sm:flex items-center gap-4 text-xs font-normal text-slate-500">
+          <div className="hidden sm:flex items-center gap-4 text-xs font-normal text-muted">
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-primary-500" />
-              <span>Downlines</span>
+              <span className="h-2 w-2 rounded-full bg-primary" />
+              <span>Product Sales</span>
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-sky-300" />
-              <span>Directs</span>
+              <span className="h-2 w-2 rounded-full bg-secondary" />
+              <span>BV Generated</span>
             </span>
-          </div> */}
+          </div>
 
           {/* Period Selector */}
-          <div className="inline-flex rounded-lg border border-slate-200/80 bg-slate-50/70 p-0.5 text-xs font-normal text-slate-600">
+          <div className="inline-flex rounded-lg border border-border bg-surface-soft p-0.5 text-xs font-normal text-muted">
             <button
               onClick={() => {
                 setPeriod('weekly')
                 setHoveredIndex(null)
               }}
               className={`rounded-md px-2.5 py-1 transition-colors cursor-pointer ${period === 'weekly'
-                  ? 'bg-white text-primary-700 font-medium shadow-2xs'
-                  : 'text-slate-500 hover:text-slate-800'
+                ? 'bg-surface text-heading font-medium shadow-card'
+                : 'text-muted hover:text-heading'
                 }`}
             >
               Weekly
@@ -133,8 +144,8 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
                 setHoveredIndex(null)
               }}
               className={`rounded-md px-2.5 py-1 transition-colors cursor-pointer ${period === 'monthly'
-                  ? 'bg-white text-primary-700 font-medium shadow-2xs'
-                  : 'text-slate-500 hover:text-slate-800'
+                ? 'bg-surface text-heading font-medium shadow-card'
+                : 'text-muted hover:text-heading'
                 }`}
             >
               Monthly
@@ -153,8 +164,8 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
         >
           <defs>
             <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#6366f1" stopOpacity="0.14" />
-              <stop offset="100%" stopColor="#6366f1" stopOpacity="0.0" />
+              <stop offset="0%" stopColor="var(--color-primary)" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="var(--color-primary)" stopOpacity="0.02" />
             </linearGradient>
           </defs>
 
@@ -168,7 +179,8 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
                 y1={y}
                 x2={chartWidth - paddingX}
                 y2={y}
-                stroke="#f1f5f9"
+                stroke="var(--color-border)"
+                strokeOpacity="0.65"
                 strokeWidth="1"
                 strokeDasharray="3 3"
               />
@@ -182,7 +194,7 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
           <path
             d={secondaryLinePath}
             fill="none"
-            stroke="#bae6fd"
+            stroke="var(--color-secondary)"
             strokeWidth="1.75"
             strokeDasharray="4 4"
             className="transition-all duration-300"
@@ -192,7 +204,7 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
           <path
             d={linePath}
             fill="none"
-            stroke="#6366f1"
+            stroke="var(--color-primary)"
             strokeWidth="2.25"
             strokeLinecap="round"
             className="transition-all duration-300"
@@ -205,7 +217,7 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
               y1={paddingY}
               x2={getX(hoveredIndex)}
               y2={chartHeight - paddingY}
-              stroke="#818cf8"
+              stroke="var(--color-primary-300)"
               strokeWidth="1.5"
               strokeDasharray="3 3"
               className="transition-all duration-75"
@@ -227,7 +239,7 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
                   cy={y2}
                   r={isHovered ? 3.5 : 2}
                   fill="#ffffff"
-                  stroke="#38bdf8"
+                  stroke="var(--color-secondary)"
                   strokeWidth="1.5"
                   className="transition-all duration-150"
                 />
@@ -238,7 +250,7 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
                     cx={x}
                     cy={y1}
                     r="8"
-                    fill="#6366f1"
+                    fill="var(--color-primary)"
                     fillOpacity="0.18"
                     className="animate-ping"
                   />
@@ -248,7 +260,7 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
                   cy={y1}
                   r={isHovered ? 5.5 : 3.5}
                   fill="#ffffff"
-                  stroke="#6366f1"
+                  stroke="var(--color-primary)"
                   strokeWidth={isHovered ? 2.5 : 2}
                   className="transition-all duration-150"
                 />
@@ -258,7 +270,7 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
                   x={x}
                   y={chartHeight - 4}
                   textAnchor="middle"
-                  className={`text-[10px] font-normal transition-colors ${isHovered ? 'fill-primary-600 font-medium' : 'fill-slate-400'
+                  className={`text-[10px] font-medium transition-colors ${isHovered ? 'fill-primary' : 'fill-muted'
                     }`}
                 >
                   {d.label}
@@ -271,27 +283,27 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
         {/* Hover Tooltip - Follows Crosshair Anywhere */}
         {hoveredIndex !== null && (
           <div
-            className="pointer-events-none absolute -top-4 z-30 rounded-lg border border-slate-200 bg-white p-2.5 shadow-md text-xs transition-all duration-100 -translate-x-1/2"
+            className="pointer-events-none absolute -top-4 z-30 rounded-lg border border-border bg-surface p-2.5 shadow-dropdown text-xs transition-all duration-100 -translate-x-1/2"
             style={{
               left: `${(getX(hoveredIndex) / chartWidth) * 100}%`,
             }}
           >
-            <div className="font-medium text-slate-800 border-b border-slate-100 pb-1 mb-1">
+            <div className="font-semibold text-heading border-b border-border-subtle pb-1 mb-1">
               {activeData[hoveredIndex].label}
             </div>
             <div className="space-y-0.5 text-[11px] font-normal">
               <div className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-primary-500" />
-                <span className="text-slate-500">Downlines:</span>
-                <span className="font-medium text-slate-800">
-                  {activeData[hoveredIndex].value}
+                <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+                <span className="text-muted">Product Sales:</span>
+                <span className="font-semibold text-heading tabular-nums">
+                  ₹{activeData[hoveredIndex].value}k
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
-                <span className="text-slate-500">Directs:</span>
-                <span className="font-medium text-slate-800">
-                  {activeData[hoveredIndex].secondaryValue}
+                <span className="h-1.5 w-1.5 rounded-full bg-secondary" />
+                <span className="text-muted">BV Generated:</span>
+                <span className="font-semibold text-heading tabular-nums">
+                  {activeData[hoveredIndex].secondaryValue} BV
                 </span>
               </div>
             </div>

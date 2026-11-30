@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { Activity } from 'lucide-react'
 import type { HourlyTrafficData } from '../../types/dashboard'
 import { Card } from '../common/Card'
 
@@ -36,13 +37,23 @@ export const HourlyTrafficBarChart: React.FC<HourlyTrafficBarChartProps> = ({
   const chartHeight = 150
 
   return (
-    <Card padding="lg" className="relative flex flex-col justify-between h-full transition-all duration-300">
-      <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-        <h3 className="text-sm font-medium text-slate-800">
-          Peak Footfall
-        </h3>
-        <span className="text-xs font-normal text-slate-400">
-          Hourly Signups
+    <Card padding="lg" className="relative flex flex-col justify-between h-full">
+      <div className="flex items-center justify-between pb-3 border-b border-border-subtle">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-secondary-50 border border-secondary-200 text-secondary">
+            <Activity size={14} strokeWidth={2} />
+          </div>
+          <div>
+            <h3 className="text-sm font-semibold text-heading leading-tight">
+              New Users Joined
+            </h3>
+            {/* <p className="text-[11px] text-muted leading-tight">
+              New member registrations
+            </p> */}
+          </div>
+        </div>
+        <span className="rounded-md bg-surface-soft border border-border px-2 py-0.5 text-[11px] font-medium text-muted">
+          Today
         </span>
       </div>
 
@@ -56,27 +67,26 @@ export const HourlyTrafficBarChart: React.FC<HourlyTrafficBarChartProps> = ({
           return (
             <div
               key={item.hour}
-              className={`group relative flex flex-1 flex-col items-center cursor-pointer rounded-lg py-2 transition-all duration-200 ${
-                isHovered ? 'bg-slate-50' : ''
-              }`}
+              className={`group relative flex flex-1 flex-col items-center cursor-pointer rounded-lg py-2 transition-colors duration-150 ${isHovered ? 'bg-surface-soft' : ''
+                }`}
               onMouseEnter={() => setHoveredIdx(idx)}
               onMouseLeave={() => setHoveredIdx(null)}
             >
               {/* Tooltip ONLY on Hover */}
               {isHovered && (
-                <div className="pointer-events-none absolute -top-20 z-30 min-w-[125px] rounded-lg border border-slate-200 bg-white p-2.5 shadow-lg text-xs transition-all duration-100 animate-in fade-in zoom-in-95">
-                  <div className="font-medium text-slate-800 border-b border-slate-100 pb-1 mb-1 flex justify-between">
+                <div className="pointer-events-none absolute -top-20 z-30 min-w-[125px] rounded-lg border border-border bg-surface p-2.5 shadow-dropdown text-xs">
+                  <div className="font-semibold text-heading border-b border-border-subtle pb-1 mb-1 flex justify-between">
                     <span>{item.hour}</span>
-                    <span className="text-emerald-600 font-medium">{utilizationPct}%</span>
+                    <span className="text-secondary font-semibold">{utilizationPct}%</span>
                   </div>
-                  <div className="space-y-0.5 text-[11px] font-normal text-slate-500">
+                  <div className="space-y-0.5 text-[11px] font-normal text-muted">
                     <div className="flex justify-between">
-                      <span>Clicks:</span>
-                      <span className="font-medium text-slate-700">{item.count}</span>
+                      <span>New Users:</span>
+                      <span className="font-semibold text-heading tabular-nums">{item.count}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span>Capacity:</span>
-                      <span className="text-slate-400">{item.capacity}</span>
+                      <span>Target:</span>
+                      <span className="text-subtle tabular-nums">{item.capacity}</span>
                     </div>
                   </div>
                 </div>
@@ -84,23 +94,23 @@ export const HourlyTrafficBarChart: React.FC<HourlyTrafficBarChartProps> = ({
 
               {/* Bar Container with Background Track */}
               <div
-                className="relative w-full max-w-[28px] rounded-md bg-slate-100 overflow-hidden"
+                className="relative w-full max-w-[28px] rounded-md bg-surface-soft overflow-hidden"
                 style={{ height: `${capacityHeight}px` }}
               >
                 <div
-                  className="absolute bottom-0 w-full rounded-md bg-emerald-500 transition-all duration-300"
+                  className={`absolute bottom-0 w-full rounded-md transition-all duration-200 ${isHovered ? 'bg-secondary' : 'bg-primary'
+                    }`}
                   style={{
                     height: `${barHeight}px`,
-                    opacity: isHovered ? 1 : 0.85,
+                    opacity: isHovered ? 1 : 0.88,
                   }}
                 />
               </div>
 
               {/* Minimal Axis Label */}
               <span
-                className={`mt-2 text-[10px] font-normal transition-colors ${
-                  isHovered ? 'text-emerald-700 font-medium' : 'text-slate-400'
-                }`}
+                className={`mt-2 text-[10px] font-medium transition-colors ${isHovered ? 'text-heading' : 'text-muted'
+                  }`}
               >
                 {item.hour}
               </span>

@@ -30,63 +30,65 @@ export const StatCard: React.FC<StatItem> = ({
 }) => {
   const colorMap = {
     primary: {
-      iconText: 'text-primary-600',
-      iconBg: 'bg-primary-50/80 border-primary-100/80',
+      card: 'bg-primary-50/60 border-primary-200/80',
+      icon: 'bg-primary text-white shadow-xs',
     },
     emerald: {
-      iconText: 'text-emerald-600',
-      iconBg: 'bg-emerald-50/80 border-emerald-100/80',
+      card: 'bg-emerald-50/70 border-emerald-200/80',
+      icon: 'bg-emerald-600 text-white shadow-xs',
     },
     sky: {
-      iconText: 'text-sky-600',
-      iconBg: 'bg-sky-50/80 border-sky-100/80',
+      card: 'bg-sky-50/80 border-sky-200/80',
+      icon: 'bg-sky-600 text-white shadow-xs',
     },
     amber: {
-      iconText: 'text-amber-600',
-      iconBg: 'bg-amber-50/80 border-amber-100/80',
+      card: 'bg-amber-50/70 border-amber-200/80',
+      icon: 'bg-secondary text-white shadow-xs',
     },
     rose: {
-      iconText: 'text-rose-600',
-      iconBg: 'bg-rose-50/80 border-rose-100/80',
+      card: 'bg-rose-50/80 border-rose-200/80',
+      icon: 'bg-rose-600 text-white shadow-xs',
     },
     purple: {
-      iconText: 'text-purple-600',
-      iconBg: 'bg-purple-50/80 border-purple-100/80',
+      card: 'bg-purple-50/70 border-purple-200/80',
+      icon: 'bg-purple-600 text-white shadow-xs',
     },
   }
 
-  const activeColor = colorMap[color] || colorMap.primary
+  const theme = colorMap[color] || colorMap.primary
 
   return (
-    <div className="relative flex flex-col justify-between rounded-md border border-slate-200/90 bg-white p-5 shadow-xs hover:border-slate-300 hover:shadow-sm transition-all duration-200">
+    <div
+      className={`relative flex flex-col justify-between rounded-md border p-5 shadow-card transition-all duration-150 hover:shadow-md ${theme.card}`}
+    >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-normal text-slate-500 truncate">
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted truncate">
           {title}
-        </span>
+        </p>
         {Icon && (
           <div
-            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${activeColor.iconBg} ${activeColor.iconText}`}
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${theme.icon}`}
           >
-            <Icon size={16} strokeWidth={1.75} />
+            <Icon size={17} strokeWidth={1.85} />
           </div>
         )}
       </div>
 
       <div className="mt-3">
-        <div className="text-2xl font-medium tracking-tight text-slate-800 tabular-nums">
+        <p className="text-[26px] font-medium tracking-tight text-heading tabular-nums leading-none">
           {value}
-        </div>
+        </p>
         {(subtitle || change) && (
-          <div className="mt-1.5 flex items-center justify-between gap-2 text-xs">
+          <div className="mt-2 flex items-center justify-between gap-2 text-xs">
             {subtitle && (
-              <span className="text-slate-500 font-normal truncate">
+              <span className="text-muted font-normal truncate">
                 {subtitle}
               </span>
             )}
             {change && (
               <span
-                className={`inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-normal border ${isPositive
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-100'
+                className={`inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-2xs font-semibold border ${isPositive
+                  ? 'bg-primary-50 text-primary-700 border-primary-200'
                   : 'bg-rose-50 text-rose-700 border-rose-100'
                   }`}
               >

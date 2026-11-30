@@ -2,10 +2,15 @@ import React, { useState } from 'react'
 import { AppLayout } from './components/layout/AppLayout'
 import { DashboardPage } from './pages/DashboardPage'
 import { GenealogyPage } from './pages/GenealogyPage'
-import { MembersPage } from './pages/MembersPage'
+import { UsersPage } from './pages/UsersPage'
+import { AgentsPage } from './pages/AgentsPage'
 import { CommissionsPage } from './pages/CommissionsPage'
 import { PayoutsPage } from './pages/PayoutsPage'
 import { RanksPage } from './pages/RanksPage'
+import { ProductsPage } from './pages/ProductsPage'
+import { ProductCategoriesPage } from './pages/ProductCategoriesPage'
+import { OrdersPage } from './pages/OrdersPage'
+import { TicketsPage } from './pages/TicketsPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { HelpDocsPage } from './pages/HelpDocsPage'
 import { ProfilePage } from './pages/ProfilePage'
@@ -14,7 +19,19 @@ import { UserPlus, X } from 'lucide-react'
 
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<string>('dashboard')
+  const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null)
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null)
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false)
+
+  const handleOpenAgent = (agentId: string) => {
+    setSelectedAgentId(agentId)
+    setActiveTab('members-agents')
+  }
+
+  const handleOpenOrder = (orderId: string) => {
+    setSelectedOrderId(orderId)
+    setActiveTab('orders')
+  }
 
   const renderActivePage = () => {
     switch (activeTab) {
@@ -23,13 +40,36 @@ export const App: React.FC = () => {
       case 'genealogy':
         return <GenealogyPage />
       case 'members':
-        return <MembersPage />
+      case 'members-users':
+        return <UsersPage onSelectAgent={handleOpenAgent} onSelectOrder={handleOpenOrder} />
+      case 'members-agents':
+        return (
+          <AgentsPage
+            key={selectedAgentId || 'agents-list'}
+            initialAgentId={selectedAgentId}
+            onClearInitialAgent={() => setSelectedAgentId(null)}
+          />
+        )
       case 'commissions':
         return <CommissionsPage />
       case 'payouts':
         return <PayoutsPage />
+      case 'products':
+        return <ProductsPage />
+      case 'product-categories':
+        return <ProductCategoriesPage />
+      case 'orders':
+        return (
+          <OrdersPage
+            key={selectedOrderId || 'orders-list'}
+            initialOrderId={selectedOrderId}
+            onClearInitialOrder={() => setSelectedOrderId(null)}
+          />
+        )
       case 'ranks':
         return <RanksPage />
+      case 'tickets':
+        return <TicketsPage />
       case 'settings':
         return <SettingsPage />
       case 'profile':
@@ -58,7 +98,7 @@ export const App: React.FC = () => {
                 <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary-50 text-primary-600">
                   <UserPlus size={14} />
                 </div>
-                <h3 className="text-sm font-medium text-slate-800">
+                <h3 className="text-base font-semibold text-heading">
                   Register Direct Partner
                 </h3>
               </div>

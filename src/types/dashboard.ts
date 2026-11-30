@@ -64,14 +64,99 @@ export interface PerformanceRingData {
 export interface NetworkMember {
   id: string
   name: string
+  phone?: string
+  email?: string
+  address?: string
   sponsorId: string
   sponsorName: string
+  sponsorDesignation?: string
+  designation?: string
   joinDate: string
   placementLeg: 'Left' | 'Right'
   rank: 'Distributor' | 'Silver' | 'Gold' | 'Platinum' | 'Diamond' | 'Crown'
   personalBV: number
   teamBV: number
+  downlineCount?: number
+  upiTxnId?: string
   status: 'Active' | 'Inactive' | 'Grace Period'
+}
+
+export interface AgentPartner {
+  id: string
+  agentId: string
+  userId: string
+  name: string
+  designation: string
+  directCommission: number
+  referralCommission: number
+  sponsorId: string
+  sponsorName: string
+  phone: string
+  agentDate: string
+  totalMembers: number
+  status: 'Active' | 'Inactive'
+}
+
+export interface SupportTicket {
+  id: string
+  userId: string
+  userName: string
+  subject: string
+  category: 'Payout' | 'Account' | 'Order' | 'General'
+  createdAt: string
+  status: 'Open' | 'Resolved'
+}
+
+export interface ProductItem {
+  id: string
+  name: string
+  category: 'Agro Produce' | 'Essential Oils' | 'Farmland Package' | 'Wellness'
+  price: number
+  bv: number
+  stock: number
+  status: 'Selling' | 'Out of Stock' | 'Draft'
+  description?: string
+}
+
+export interface ProductCategory {
+  id: string
+  name: string
+  description: string
+  productCount: number
+  status: 'Active' | 'Inactive'
+  createdAt: string
+}
+
+export interface PartnerInviteRequest {
+  id: string
+  token: string
+  inviteUrl: string
+  userId: string
+  name: string
+  phone: string
+  sponsorId: string
+  sponsorName: string
+  designation: 'SO' | 'AO' | 'DO'
+  submittedAt: string
+  linkStatus: 'Single-Use Active' | 'Used' | 'Expired'
+  approvalStatus: 'Pending' | 'Approved' | 'Rejected'
+  generatedUsername?: string
+  generatedPassword?: string
+}
+
+export interface ProductOrder {
+  id: string
+  partnerId: string
+  partnerName: string
+  orderedForId: string
+  orderedForName: string
+  productName: string
+  qty: number
+  amount: number
+  bv: number
+  paymentMethod: 'Wallet' | 'UPI / IMPS' | 'Cash'
+  orderDate: string
+  status: 'Completed' | 'Pending' | 'Cancelled'
 }
 
 export interface CommissionRecord {

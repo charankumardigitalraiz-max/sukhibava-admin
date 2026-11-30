@@ -26,17 +26,17 @@ export const Avatar: React.FC<AvatarProps> = ({
   }
 
   const statusColors = {
-    online: 'bg-emerald-500',
-    offline: 'bg-slate-300',
-    busy: 'bg-amber-500',
+    online: 'bg-[#22a360]',
+    offline: 'bg-[#b6d4c2]',
+    busy: 'bg-[#d97706]',
   }
 
   // Consistent pleasant soft pastels based on name
   const bgColors = [
-    'bg-primary-50 text-primary-700 border-primary-100',
+    'bg-[#f0fdf4] text-[#166e44] border-[#bcead0]',
     'bg-sky-50 text-sky-700 border-sky-100',
-    'bg-emerald-50 text-emerald-700 border-emerald-100',
-    'bg-amber-50 text-amber-700 border-amber-100',
+    'bg-[#f0fdf4] text-[#143e2b] border-[#bcead0]',
+    'bg-[#fffbeb] text-[#b45309] border-[#fde68a]',
     'bg-purple-50 text-purple-700 border-purple-100',
   ]
   const colorIndex = (name.charCodeAt(0) + (name.charCodeAt(1) || 0)) % bgColors.length

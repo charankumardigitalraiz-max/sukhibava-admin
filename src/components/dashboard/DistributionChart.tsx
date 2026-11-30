@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { Layers } from 'lucide-react'
 import type { IncomeStreamPoint } from '../../types/dashboard'
 import { Card } from '../common/Card'
 
@@ -31,10 +32,10 @@ export const DistributionChart: React.FC<DistributionChartProps> = ({ data }) =>
   }, [])
 
   const streams = [
-    { key: 'binary' as const, name: 'Binary Match', color: '#6366f1' },
-    { key: 'direct' as const, name: 'Direct Bonus', color: '#0ea5e9' },
-    { key: 'leadership' as const, name: 'Leadership Pool', color: '#10b981' },
-    { key: 'royalty' as const, name: 'Rank Royalty', color: '#f59e0b' },
+    { key: 'binary' as const, name: 'Binary Match', color: 'var(--color-primary)' },
+    { key: 'direct' as const, name: 'Direct Bonus', color: 'var(--color-secondary)' },
+    { key: 'leadership' as const, name: 'Leadership Pool', color: 'var(--color-primary-400)' },
+    { key: 'royalty' as const, name: 'Rank Royalty', color: 'var(--color-secondary-300)' },
   ]
 
   const maxVal = Math.max(...data.flatMap((d) => [d.binary, d.direct, d.leadership, d.royalty])) * 1.15
@@ -80,13 +81,18 @@ export const DistributionChart: React.FC<DistributionChartProps> = ({ data }) =>
   }
 
   return (
-    <Card padding="lg" className="relative flex flex-col justify-between h-full transition-all duration-300">
+    <Card padding="lg" className="relative flex flex-col justify-between h-full">
       {/* Header with Legend */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
-        <h3 className="text-sm font-medium text-slate-800">
-          Income Streams
-        </h3>
-        <div className="flex flex-wrap items-center gap-3 text-xs font-normal text-slate-500">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border-subtle">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-secondary-50 border border-secondary-200 text-secondary">
+            <Layers size={14} strokeWidth={2} />
+          </div>
+          <h3 className="text-sm font-semibold text-heading">
+            Income Streams
+          </h3>
+        </div>
+        <div className="flex flex-wrap items-center gap-3 text-xs font-normal text-muted">
           {streams.map((s) => (
             <span key={s.key} className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full" style={{ backgroundColor: s.color }} />
@@ -114,7 +120,7 @@ export const DistributionChart: React.FC<DistributionChartProps> = ({ data }) =>
                 y1={y}
                 x2={chartWidth - paddingX}
                 y2={y}
-                stroke="#f1f5f9"
+                stroke="var(--color-border-subtle)"
                 strokeWidth="1"
                 strokeDasharray="3 3"
               />
@@ -166,7 +172,7 @@ export const DistributionChart: React.FC<DistributionChartProps> = ({ data }) =>
               y1={paddingY}
               x2={getX(hoveredIdx)}
               y2={chartHeight - paddingY}
-              stroke="#818cf8"
+              stroke="var(--color-primary-300)"
               strokeWidth="1.5"
               strokeDasharray="3 3"
               className="transition-all duration-75"
@@ -180,8 +186,8 @@ export const DistributionChart: React.FC<DistributionChartProps> = ({ data }) =>
               x={getX(i)}
               y={chartHeight - 4}
               textAnchor="middle"
-              className={`text-[9px] font-normal transition-colors ${
-                hoveredIdx === i ? 'fill-primary-600 font-medium' : 'fill-slate-400'
+              className={`text-[9px] font-medium transition-colors ${
+                hoveredIdx === i ? 'fill-primary' : 'fill-muted'
               }`}
             >
               {d.day}
@@ -192,26 +198,26 @@ export const DistributionChart: React.FC<DistributionChartProps> = ({ data }) =>
         {/* Floating Tooltip Anywhere - Shows All 4 Streams for Selected Day */}
         {hoveredIdx !== null && (
           <div
-            className="pointer-events-none absolute -top-12 z-30 -translate-x-1/2 rounded-lg border border-slate-200 bg-white p-2.5 shadow-md text-xs transition-all duration-100 min-w-[130px]"
+            className="pointer-events-none absolute -top-12 z-30 -translate-x-1/2 rounded-lg border border-border bg-surface p-2.5 shadow-dropdown text-xs min-w-[130px]"
             style={{
               left: `${(getX(hoveredIdx) / chartWidth) * 100}%`,
             }}
           >
-            <div className="font-medium text-slate-800 border-b border-slate-100 pb-1 mb-1 flex justify-between">
+            <div className="font-semibold text-heading border-b border-border-subtle pb-1 mb-1 flex justify-between">
               <span>{data[hoveredIdx].day}</span>
-              <span className="text-slate-400 font-normal">Income</span>
+              <span className="text-muted font-normal">Income</span>
             </div>
             <div className="space-y-1 text-[11px] font-normal">
               {streams.map((stream) => (
                 <div key={stream.key} className="flex items-center justify-between gap-3">
-                  <span className="flex items-center gap-1.5 text-slate-500">
+                  <span className="flex items-center gap-1.5 text-muted">
                     <span
                       className="h-1.5 w-1.5 rounded-full"
                       style={{ backgroundColor: stream.color }}
                     />
                     {stream.name}
                   </span>
-                  <span className="font-medium text-slate-700">
+                  <span className="font-semibold text-heading tabular-nums">
                     ₹{data[hoveredIdx][stream.key]}k
                   </span>
                 </div>
@@ -222,14 +228,14 @@ export const DistributionChart: React.FC<DistributionChartProps> = ({ data }) =>
       </div>
 
       {/* Minimal Bottom Legend */}
-      <div className="flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs">
+      <div className="flex items-center justify-between border-t border-border-subtle pt-2.5 text-xs">
         {streams.map((stream) => (
           <div key={stream.key} className="flex items-center gap-1.5">
             <span
               className="h-2 w-2 rounded-full"
               style={{ backgroundColor: stream.color }}
             />
-            <span className="font-normal text-slate-600">{stream.name.split(' ')[0]}</span>
+            <span className="font-medium text-muted">{stream.name.split(' ')[0]}</span>
           </div>
         ))}
       </div>

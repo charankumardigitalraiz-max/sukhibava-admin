@@ -20,7 +20,7 @@ export const Card: React.FC<CardProps> = ({
 
   return (
     <div
-      className={`bg-white rounded-md border border-slate-200 shadow-sm hover:shadow-md transition-all duration-200 ${paddingStyles[padding]} ${className}`}
+      className={`rounded-xl border border-border bg-surface shadow-card transition-all duration-150 hover:shadow-md ${paddingStyles[padding]} ${className}`}
     >
       {children}
     </div>
