@@ -82,6 +82,7 @@ export const ProductCategoriesPage: React.FC = () => {
       value: categories.length,
       icon: FolderTree,
       color: 'sky',
+      tinted: true,
     },
     {
       id: 'active_categories',
@@ -89,6 +90,7 @@ export const ProductCategoriesPage: React.FC = () => {
       value: categories.filter((c) => c.status === 'Active').length,
       icon: CheckCircle2,
       color: 'emerald',
+      tinted: true,
     },
     {
       id: 'inactive_categories',
@@ -96,6 +98,7 @@ export const ProductCategoriesPage: React.FC = () => {
       value: categories.filter((c) => c.status === 'Inactive').length,
       icon: XCircle,
       color: 'rose',
+      tinted: true,
     },
   ]
 

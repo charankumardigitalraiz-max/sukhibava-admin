@@ -92,6 +92,14 @@ export interface AgentPartner {
   sponsorId: string
   sponsorName: string
   phone: string
+  email?: string
+  address?: string
+  bankName?: string
+  accountHolder?: string
+  accountNumber?: string
+  ifscCode?: string
+  upiId?: string
+  panNumber?: string
   agentDate: string
   totalMembers: number
   status: 'Active' | 'Inactive'

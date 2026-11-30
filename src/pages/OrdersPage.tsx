@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import {
   ShoppingBag,
-  Plus,
   IndianRupee,
   TrendingUp,
   Clock,
@@ -103,7 +102,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
     },
     {
       id: 'order_value',
-      title: 'Total Order Value',
+      title: 'Total Orders Value',
       value: `₹${totalAmount.toLocaleString('en-IN')}`,
       icon: IndianRupee,
       color: 'emerald',
@@ -194,9 +193,8 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
         }
         return (
           <span
-            className={`inline-flex items-center whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium ${
-              payStyles[item.paymentMethod] || 'border-border bg-surface-soft text-muted'
-            }`}
+            className={`inline-flex items-center whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium ${payStyles[item.paymentMethod] || 'border-border bg-surface-soft text-muted'
+              }`}
           >
             {item.paymentMethod}
           </span>
@@ -340,7 +338,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
             Track partner self-orders and orders placed for other users
           </p>
         </div>
-
+        {/* 
         <Button
           size="sm"
           variant="primary"
@@ -348,7 +346,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
           onClick={() => setIsPlaceOrderOpen(true)}
         >
           Place Order
-        </Button>
+        </Button> */}
       </div>
 
       <StatCardGrid stats={stats} columns={4} />
@@ -406,22 +404,20 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
                   <button
                     type="button"
                     onClick={() => setOrderForType('self')}
-                    className={`rounded-lg border px-3 py-2 text-xs font-medium cursor-pointer transition-colors ${
-                      orderForType === 'self'
-                        ? 'border-primary bg-primary-50 text-primary-700'
-                        : 'border-border bg-surface text-muted'
-                    }`}
+                    className={`rounded-lg border px-3 py-2 text-xs font-medium cursor-pointer transition-colors ${orderForType === 'self'
+                      ? 'border-primary bg-primary-50 text-primary-700'
+                      : 'border-border bg-surface text-muted'
+                      }`}
                   >
                     Self (Partner Account)
                   </button>
                   <button
                     type="button"
                     onClick={() => setOrderForType('user')}
-                    className={`rounded-lg border px-3 py-2 text-xs font-medium cursor-pointer transition-colors ${
-                      orderForType === 'user'
-                        ? 'border-primary bg-primary-50 text-primary-700'
-                        : 'border-border bg-surface text-muted'
-                    }`}
+                    className={`rounded-lg border px-3 py-2 text-xs font-medium cursor-pointer transition-colors ${orderForType === 'user'
+                      ? 'border-primary bg-primary-50 text-primary-700'
+                      : 'border-border bg-surface text-muted'
+                      }`}
                   >
                     Another User
                   </button>

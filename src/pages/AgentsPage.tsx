@@ -5,8 +5,6 @@ import {
   Briefcase,
   UserCheck,
   Clock,
-  Trash2,
-  ArrowLeft,
   Link2,
   Copy,
   Check,
@@ -18,11 +16,11 @@ import { networkMembersList, agentsPartnersList, partnerInviteRequestsList } fro
 import type { AgentPartner, PartnerInviteRequest } from '../types/dashboard'
 import { DataTable, type Column } from '../components/common/DataTable'
 import { Button } from '../components/common/Button'
-import { Card } from '../components/common/Card'
 import { Avatar } from '../components/common/Avatar'
 import { StatCardGrid, type StatItem } from '../components/common/StatCard'
 import { ConfirmDeleteModal } from '../components/common/ConfirmDeleteModal'
 import { TableActions } from '../components/common/TableActions'
+import { PartnerDetailsPage } from './PartnerDetailsPage'
 
 interface AgentsPageProps {
   initialAgentId?: string | null
@@ -345,77 +343,15 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
 
   if (selectedAgent) {
     return (
-      <div className="space-y-6 animate-fade-up">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <Button
-              size="sm"
-              variant="secondary"
-              icon={<ArrowLeft size={14} />}
-              onClick={() => {
-                setSelectedAgent(null)
-                onClearInitialAgent?.()
-              }}
-            >
-              Back
-            </Button>
-            <div className="flex items-center gap-2.5">
-              <Avatar name={selectedAgent.name} size="md" />
-              <div>
-                <h1 className="text-lg font-semibold tracking-tight text-heading">
-                  {selectedAgent.name}
-                </h1>
-                <p className="text-xs font-mono text-primary-700">
-                  {selectedAgent.agentId} · {selectedAgent.userId}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <button
-            onClick={() => setAgentToDelete(selectedAgent)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 cursor-pointer transition-colors self-start sm:self-auto"
-          >
-            <Trash2 size={14} />
-            <span>Remove Partner</span>
-          </button>
-        </div>
-
-        <Card padding="lg">
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 text-sm">
-            <div>
-              <span className="text-xs font-medium text-muted block">Designation</span>
-              <span className="mt-1 font-semibold text-secondary-700 block">
-                {selectedAgent.designation} ({selectedAgent.directCommission}% - {selectedAgent.referralCommission}%)
-              </span>
-            </div>
-            <div>
-              <span className="text-xs font-medium text-muted block">Phone</span>
-              <span className="mt-1 font-medium text-heading block">{selectedAgent.phone}</span>
-            </div>
-            <div>
-              <span className="text-xs font-medium text-muted block">Partner Date</span>
-              <span className="mt-1 font-medium text-heading block">{selectedAgent.agentDate}</span>
-            </div>
-            <div>
-              <span className="text-xs font-medium text-muted block">Sponsor</span>
-              <span className="mt-1 font-medium text-heading block">
-                {selectedAgent.sponsorName} ({selectedAgent.sponsorId})
-              </span>
-            </div>
-            <div>
-              <span className="text-xs font-medium text-muted block">Total Members</span>
-              <span className="mt-1 font-semibold text-heading tabular-nums block">
-                {selectedAgent.totalMembers}
-              </span>
-            </div>
-            <div>
-              <span className="text-xs font-medium text-muted block">Status</span>
-              <span className="mt-1 font-medium text-heading block">{selectedAgent.status}</span>
-            </div>
-          </div>
-        </Card>
-
+      <>
+        <PartnerDetailsPage
+          partner={selectedAgent}
+          onBack={() => {
+            setSelectedAgent(null)
+            onClearInitialAgent?.()
+          }}
+          onRemove={(partner) => setAgentToDelete(partner)}
+        />
         <ConfirmDeleteModal
           isOpen={Boolean(agentToDelete)}
           title="Remove Partner"
@@ -424,7 +360,7 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
           onConfirm={confirmRemoveAgent}
           onCancel={() => setAgentToDelete(null)}
         />
-      </div>
+      </>
     )
   }
 

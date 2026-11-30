@@ -11,6 +11,7 @@ export interface StatItem {
   isPositive?: boolean
   icon?: LucideIcon
   color?: 'primary' | 'emerald' | 'sky' | 'amber' | 'rose' | 'purple'
+  tinted?: boolean
 }
 
 interface StatCardGridProps {
@@ -27,6 +28,7 @@ export const StatCard: React.FC<StatItem> = ({
   isPositive = true,
   icon: Icon,
   color = 'primary',
+  tinted = false,
 }) => {
   const colorMap = {
     primary: {
@@ -56,10 +58,11 @@ export const StatCard: React.FC<StatItem> = ({
   }
 
   const theme = colorMap[color] || colorMap.primary
+  const cardSurface = tinted ? theme.card : 'border-border bg-surface'
 
   return (
     <div
-      className={`relative flex flex-col justify-between rounded-md border p-5 shadow-card transition-all duration-150 hover:shadow-md ${theme.card}`}
+      className={`relative flex flex-col justify-between rounded-md border p-5 shadow-card transition-all duration-150 hover:shadow-md ${cardSurface}`}
     >
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-semibold uppercase tracking-wider text-muted truncate">
