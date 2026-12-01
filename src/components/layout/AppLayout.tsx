@@ -7,6 +7,7 @@ interface AppLayoutProps {
   activeTab: string
   setActiveTab: (tab: string) => void
   onNewAppointment?: () => void
+  onLogout?: () => void
 }
 
 export const AppLayout: React.FC<AppLayoutProps> = ({
@@ -14,6 +15,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
   activeTab,
   setActiveTab,
   onNewAppointment,
+  onLogout,
 }) => {
   // const isProfile = activeTab === 'profile'
   const [sidebarOpen, setSidebarOpen] = useState(() => {
@@ -32,6 +34,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
         setActiveTab={setActiveTab}
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
+        onLogout={onLogout}
       />
       {/* )} */}
 
@@ -41,6 +44,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
           onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
           onNewAppointment={onNewAppointment}
           onNavigate={setActiveTab}
+          onLogout={onLogout}
         // isProfileView={isProfile}
         />
         <main className="flex-1 px-4 py-6 sm:px-6 sm:py-7 lg:px-8 max-w-7xl w-full mx-auto">

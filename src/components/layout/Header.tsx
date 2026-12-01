@@ -57,12 +57,14 @@ interface HeaderProps {
   onToggleSidebar: () => void
   onNewAppointment?: () => void
   onNavigate?: (tab: string) => void
+  onLogout?: () => void
   isProfileView?: boolean
 }
 
 export const Header: React.FC<HeaderProps> = ({
   onToggleSidebar,
   onNavigate,
+  onLogout,
   isProfileView,
 }) => {
   const [currentDate, setCurrentDate] = useState<Date>(() => new Date())
@@ -330,7 +332,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 onClick={() => {
                   setIsMenuOpen(false)
-                  alert('Signed out successfully.')
+                  onLogout?.()
                 }}
                 className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-normal text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer text-left"
               >

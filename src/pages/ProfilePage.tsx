@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Card } from '../components/common/Card'
 import { Avatar } from '../components/common/Avatar'
 import { Button } from '../components/common/Button'
+import { useToast } from '../components/common/useToast'
 import {
   User,
   ShieldCheck,
@@ -32,6 +33,7 @@ interface ProfilePageProps {
 type ProfileSectionTab = 'personal' | 'security' | 'network' | 'banking' | 'notifications'
 
 export const ProfilePage: React.FC<ProfilePageProps> = ({ onBack }) => {
+  const toast = useToast()
   const [activeSection, setActiveSection] = useState<ProfileSectionTab>('personal')
   const [copiedId, setCopiedId] = useState(false)
 
@@ -57,6 +59,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onBack }) => {
   const handleCopyId = () => {
     navigator.clipboard.writeText('ADMIN-001')
     setCopiedId(true)
+    toast.info('Admin ID copied to clipboard.')
     setTimeout(() => setCopiedId(false), 2000)
   }
 
@@ -76,6 +79,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onBack }) => {
     }
 
     setPasswordFeedback('Password updated successfully!')
+    toast.success('Account password updated successfully.')
     setCurrentPassword('')
     setNewPassword('')
     setConfirmPassword('')
@@ -85,6 +89,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onBack }) => {
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault()
     setProfileSaved(true)
+    toast.success('Profile details saved.')
     setTimeout(() => setProfileSaved(false), 3000)
   }
 
@@ -494,7 +499,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onBack }) => {
                   <Button
                     variant="secondary"
                     size="sm"
-                    onClick={() => alert('All other sessions signed out.')}
+                    onClick={() => toast.success('All other active sessions signed out.')}
                   >
                     Sign Out All Other Sessions
                   </Button>

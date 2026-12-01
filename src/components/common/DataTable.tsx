@@ -127,7 +127,7 @@ export function DataTable<T>({
       )}
 
       {/* Table Content */}
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto custom-scrollbar">
         <table className="data-table w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-surface-soft">

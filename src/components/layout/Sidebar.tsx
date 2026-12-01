@@ -21,6 +21,7 @@ interface SidebarProps {
   setActiveTab: (id: string) => void
   isOpen: boolean
   onClose: () => void
+  onLogout?: () => void
 }
 
 interface SubNavItem {
@@ -74,6 +75,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   setActiveTab,
   isOpen,
   onClose,
+  onLogout,
 }) => {
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({ members: true })
@@ -281,7 +283,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => {
                   setIsProfileMenuOpen(false)
-                  alert('Signed out successfully.')
+                  onLogout?.()
                 }}
                 className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer text-left"
               >
