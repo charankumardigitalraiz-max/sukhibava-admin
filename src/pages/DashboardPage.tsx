@@ -174,7 +174,7 @@ export const DashboardPage: React.FC = () => {
           <button
             type="button"
             onClick={() => handleOpenSponsor(item.sponsorId, item.sponsorName)}
-            className="font-mono text-[13px] font-bold tracking-tight text-primary hover:text-primary-800 hover:underline underline-offset-2 cursor-pointer text-left"
+            className="font-mono text-xs font-semibold tracking-wider text-primary hover:text-primary-800 hover:underline underline-offset-2 cursor-pointer text-left"
           >
             {item.sponsorId}
           </button>

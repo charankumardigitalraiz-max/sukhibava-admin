@@ -6,8 +6,52 @@ import {
   User,
   Settings,
   LogOut,
+  CheckCheck,
+  UserPlus,
+  ShoppingBag,
+  LifeBuoy,
 } from 'lucide-react'
 import { Avatar } from '../common/Avatar'
+
+interface NotificationItem {
+  id: string
+  title: string
+  message: string
+  time: string
+  type: 'partner' | 'order' | 'ticket'
+  tab: string
+  unread: boolean
+}
+
+const initialNotifications: NotificationItem[] = [
+  {
+    id: 'notif-1',
+    title: 'New Partner Request',
+    message: 'Vikram Seth submitted onboarding form via invite link.',
+    time: '5 mins ago',
+    type: 'partner',
+    tab: 'members-agents',
+    unread: true,
+  },
+  {
+    id: 'notif-2',
+    title: 'Order ORD-5011 Placed',
+    message: 'Aarav Sharma placed a ₹5,100 order for Rohan Gupta.',
+    time: '28 mins ago',
+    type: 'order',
+    tab: 'orders',
+    unread: true,
+  },
+  {
+    id: 'notif-3',
+    title: 'Support Ticket Opened',
+    message: 'TKT-401: UPI payout pending verification.',
+    time: '2 hours ago',
+    type: 'ticket',
+    tab: 'tickets',
+    unread: false,
+  },
+]
 
 interface HeaderProps {
   onToggleSidebar: () => void
@@ -23,7 +67,12 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const [currentDate, setCurrentDate] = useState<Date>(() => new Date())
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false)
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState<boolean>(false)
+  const [notifications, setNotifications] = useState<NotificationItem[]>(initialNotifications)
   const menuRef = useRef<HTMLDivElement>(null)
+  const notifRef = useRef<HTMLDivElement>(null)
+
+  const unreadCount = notifications.filter((n) => n.unread).length
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -37,12 +86,18 @@ export const Header: React.FC<HeaderProps> = ({
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setIsMenuOpen(false)
       }
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setIsNotificationsOpen(false)
+      }
     }
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsMenuOpen(false)
+      if (e.key === 'Escape') {
+        setIsMenuOpen(false)
+        setIsNotificationsOpen(false)
+      }
     }
 
-    if (isMenuOpen) {
+    if (isMenuOpen || isNotificationsOpen) {
       document.addEventListener('mousedown', handleClickOutside)
       document.addEventListener('keydown', handleKeyDown)
     }
@@ -50,7 +105,7 @@ export const Header: React.FC<HeaderProps> = ({
       document.removeEventListener('mousedown', handleClickOutside)
       document.removeEventListener('keydown', handleKeyDown)
     }
-  }, [isMenuOpen])
+  }, [isMenuOpen, isNotificationsOpen])
 
   const formattedDate = currentDate.toLocaleDateString('en-US', {
     weekday: 'short',
@@ -69,6 +124,18 @@ export const Header: React.FC<HeaderProps> = ({
   const handleSelectOption = (tab: string) => {
     setIsMenuOpen(false)
     if (onNavigate) onNavigate(tab)
+  }
+
+  const handleMarkAllRead = () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })))
+  }
+
+  const handleNotificationClick = (item: NotificationItem) => {
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === item.id ? { ...n, unread: false } : n))
+    )
+    setIsNotificationsOpen(false)
+    if (onNavigate) onNavigate(item.tab)
   }
 
   return (
@@ -100,14 +167,103 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Right: Notifications & Profile */}
       <div className="flex items-center gap-3">
         {/* Notifications */}
-        <button
-          className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-muted hover:bg-surface-soft hover:text-heading transition-colors cursor-pointer"
-          aria-label="Notifications"
-          onClick={() => alert('All recent notifications are up to date.')}
-        >
-          <Bell size={16} strokeWidth={1.75} />
-          <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-accent ring-2 ring-surface" />
-        </button>
+        <div className="relative" ref={notifRef}>
+          <button
+            type="button"
+            onClick={() => {
+              setIsNotificationsOpen((prev) => !prev)
+              setIsMenuOpen(false)
+            }}
+            className={`relative flex h-9 w-9 items-center justify-center rounded-lg border transition-colors cursor-pointer ${
+              isNotificationsOpen
+                ? 'border-primary/40 bg-primary-50 text-primary'
+                : 'border-border bg-surface text-muted hover:bg-surface-soft hover:text-heading'
+            }`}
+            aria-label="Notifications"
+            aria-expanded={isNotificationsOpen}
+          >
+            <Bell size={16} strokeWidth={1.75} />
+            {unreadCount > 0 && (
+              <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-secondary px-1 text-[10px] font-semibold text-white ring-2 ring-surface tabular-nums">
+                {unreadCount}
+              </span>
+            )}
+          </button>
+
+          {isNotificationsOpen && (
+            <div className="absolute right-0 mt-2 w-80 sm:w-96 origin-top-right rounded-xl border border-border bg-surface shadow-modal z-50 animate-fade-up overflow-hidden">
+              <div className="flex items-center justify-between border-b border-border-subtle px-4 py-3">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-semibold text-heading">Notifications</span>
+                  {unreadCount > 0 && (
+                    <span className="rounded-full bg-secondary-50 border border-secondary-200 px-2 py-0.5 text-[10px] font-semibold text-secondary-700">
+                      {unreadCount} new
+                    </span>
+                  )}
+                </div>
+                {unreadCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleMarkAllRead}
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:text-primary-800 cursor-pointer"
+                  >
+                    <CheckCheck size={13} />
+                    <span>Mark all read</span>
+                  </button>
+                )}
+              </div>
+
+              {notifications.length === 0 ? (
+                <div className="py-8 text-center text-xs text-muted">
+                  All caught up! No notifications.
+                </div>
+              ) : (
+                <div className="divide-y divide-border-subtle max-h-80 overflow-y-auto">
+                  {notifications.map((item) => {
+                    const iconConfig =
+                      item.type === 'partner'
+                        ? { Icon: UserPlus, style: 'bg-primary-50 text-primary-700 border-primary-200' }
+                        : item.type === 'order'
+                          ? { Icon: ShoppingBag, style: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
+                          : { Icon: LifeBuoy, style: 'bg-secondary-50 text-secondary-700 border-secondary-200' }
+                    const NotifIcon = iconConfig.Icon
+
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleNotificationClick(item)}
+                        className={`w-full flex items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-soft cursor-pointer ${
+                          item.unread ? 'bg-primary-50/30' : ''
+                        }`}
+                      >
+                        <div
+                          className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${iconConfig.style}`}
+                        >
+                          <NotifIcon size={14} />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-semibold text-heading truncate">
+                              {item.title}
+                            </span>
+                            {item.unread && (
+                              <span className="h-2 w-2 shrink-0 rounded-full bg-secondary" />
+                            )}
+                          </div>
+                          <p className="text-[11px] text-text/80 mt-0.5 line-clamp-2">
+                            {item.message}
+                          </p>
+                          <span className="text-[10px] text-muted mt-1 block">{item.time}</span>
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
 
         <div className="h-5 w-px bg-border mx-0.5" />
 

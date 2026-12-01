@@ -32,33 +32,40 @@ export const StatCard: React.FC<StatItem> = ({
 }) => {
   const colorMap = {
     primary: {
-      card: 'bg-primary-50/60 border-primary-200/80',
-      icon: 'bg-primary text-white shadow-xs',
+      card: 'bg-primary-100 border-primary-300',
+      tintedIcon: 'bg-primary-200/70 text-primary-800 border border-primary-300',
+      icon: 'bg-primary-50 text-primary-700 border border-primary-200/70',
     },
     emerald: {
-      card: 'bg-emerald-50/70 border-emerald-200/80',
-      icon: 'bg-emerald-600 text-white shadow-xs',
+      card: 'bg-emerald-100 border-emerald-300',
+      tintedIcon: 'bg-emerald-200/70 text-emerald-800 border border-emerald-300',
+      icon: 'bg-emerald-50 text-emerald-700 border border-emerald-200/70',
     },
     sky: {
-      card: 'bg-sky-50/80 border-sky-200/80',
-      icon: 'bg-sky-600 text-white shadow-xs',
+      card: 'bg-sky-100 border-sky-300',
+      tintedIcon: 'bg-sky-200/70 text-sky-800 border border-sky-300',
+      icon: 'bg-sky-50 text-sky-700 border border-sky-200/70',
     },
     amber: {
-      card: 'bg-amber-50/70 border-amber-200/80',
-      icon: 'bg-secondary text-white shadow-xs',
+      card: 'bg-secondary-100 border-secondary-300',
+      tintedIcon: 'bg-secondary-200/70 text-secondary-800 border border-secondary-300',
+      icon: 'bg-secondary-50 text-secondary-700 border border-secondary-200/70',
     },
     rose: {
-      card: 'bg-rose-50/80 border-rose-200/80',
-      icon: 'bg-rose-600 text-white shadow-xs',
+      card: 'bg-rose-100 border-rose-300',
+      tintedIcon: 'bg-rose-200/70 text-rose-800 border border-rose-300',
+      icon: 'bg-rose-50 text-rose-600 border border-rose-200/70',
     },
     purple: {
-      card: 'bg-purple-50/70 border-purple-200/80',
-      icon: 'bg-purple-600 text-white shadow-xs',
+      card: 'bg-purple-100 border-purple-300',
+      tintedIcon: 'bg-purple-200/70 text-purple-800 border border-purple-300',
+      icon: 'bg-purple-50 text-purple-700 border border-purple-200/70',
     },
   }
 
   const theme = colorMap[color] || colorMap.primary
   const cardSurface = tinted ? theme.card : 'border-border bg-surface'
+  const iconSurface = tinted ? theme.tintedIcon : theme.icon
 
   return (
     <div
@@ -70,7 +77,7 @@ export const StatCard: React.FC<StatItem> = ({
         </p>
         {Icon && (
           <div
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${theme.icon}`}
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${iconSurface}`}
           >
             <Icon size={17} strokeWidth={1.85} />
           </div>

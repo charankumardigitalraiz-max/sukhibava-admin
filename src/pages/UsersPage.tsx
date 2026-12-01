@@ -158,7 +158,7 @@ export const UsersPage: React.FC<UsersPageProps> = ({ onSelectAgent, onSelectOrd
       sortable: true,
       render: (item) => (
         <div>
-          <div className="font-mono text-[13px] font-bold tracking-tight text-primary leading-snug">
+          <div className="font-mono text-xs font-semibold tracking-wider text-primary leading-snug">
             {item.sponsorId}
           </div>
           <div className="text-xs font-medium text-text/80 mt-0.5 leading-snug">{item.sponsorName}</div>

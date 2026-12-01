@@ -363,7 +363,7 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
       sortable: true,
       render: (item) => (
         <div>
-          <div className="font-mono text-[13px] font-bold tracking-tight text-primary leading-snug">
+          <div className="font-mono text-xs font-semibold tracking-wider text-primary leading-snug">
             {item.sponsorId}
           </div>
           <div className="text-xs font-medium text-text/80 mt-0.5 leading-snug">{item.sponsorName}</div>
@@ -625,19 +625,17 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
             <button
               type="button"
               onClick={() => setAgentView('approved')}
-              className={`-mb-px inline-flex items-center gap-2 border-b-2 pb-2.5 text-xs transition-colors cursor-pointer ${
-                agentView === 'approved'
+              className={`-mb-px inline-flex items-center gap-2 border-b-2 pb-2.5 text-xs transition-colors cursor-pointer ${agentView === 'approved'
                   ? 'border-primary text-primary font-semibold'
                   : 'border-transparent font-medium text-muted hover:text-heading'
-              }`}
+                }`}
             >
               <span>Approved Partners</span>
               <span
-                className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums ${
-                  agentView === 'approved'
+                className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums ${agentView === 'approved'
                     ? 'bg-primary-50 text-primary-700'
                     : 'bg-surface-soft text-muted'
-                }`}
+                  }`}
               >
                 {agents.length}
               </span>
@@ -645,11 +643,10 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
             <button
               type="button"
               onClick={() => setAgentView('requests')}
-              className={`-mb-px inline-flex items-center gap-2 border-b-2 pb-2.5 text-xs transition-colors cursor-pointer ${
-                agentView === 'requests'
+              className={`-mb-px inline-flex items-center gap-2 border-b-2 pb-2.5 text-xs transition-colors cursor-pointer ${agentView === 'requests'
                   ? 'border-primary text-primary font-semibold'
                   : 'border-transparent font-medium text-muted hover:text-heading'
-              }`}
+                }`}
             >
               <span>Partner Requests</span>
               <span className="rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-semibold text-white leading-none tabular-nums">
@@ -709,7 +706,7 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
                 header: 'Sponsor',
                 render: (item) => (
                   <div>
-                    <div className="font-mono text-[13px] font-bold tracking-tight text-primary">{item.sponsorId}</div>
+                    <div className="font-mono text-xs font-semibold tracking-wider text-primary">{item.sponsorId}</div>
                     <div className="text-xs font-medium text-text/80">{item.sponsorName}</div>
                   </div>
                 ),

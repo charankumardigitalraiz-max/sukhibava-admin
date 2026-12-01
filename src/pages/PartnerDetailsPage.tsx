@@ -13,7 +13,6 @@ import {
   ShoppingBag,
   IndianRupee,
   Users,
-  Percent,
 } from 'lucide-react'
 import { networkMembersList, productOrdersList } from '../data/mockData'
 import type { AgentPartner, NetworkMember, ProductOrder } from '../types/dashboard'
@@ -69,14 +68,6 @@ export const PartnerDetailsPage: React.FC<PartnerDetailsPageProps> = ({
       hint: `${partner.totalMembers} total network`,
       icon: Users,
       iconBg: 'bg-sky-50 text-sky-700',
-    },
-    {
-      id: 'commission_rate',
-      label: 'Commission Rate',
-      value: `${partner.directCommission}% / ${partner.referralCommission}%`,
-      hint: `${partner.designation} (Direct / Ref)`,
-      icon: Percent,
-      iconBg: 'bg-secondary-50 text-secondary-700',
     },
   ]
 
@@ -277,7 +268,7 @@ export const PartnerDetailsPage: React.FC<PartnerDetailsPageProps> = ({
       </div>
 
       <Card padding="none" className="overflow-hidden">
-        <div className="grid grid-cols-1 divide-y divide-border-subtle sm:grid-cols-2 lg:grid-cols-4 lg:divide-y-0 lg:divide-x">
+        <div className="grid grid-cols-1 divide-y divide-border-subtle sm:grid-cols-3 sm:divide-y-0 sm:divide-x">
           {summaryMetrics.map((metric) => {
             const Icon = metric.icon
             return (
