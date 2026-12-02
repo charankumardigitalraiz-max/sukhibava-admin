@@ -104,8 +104,8 @@ export const UserDetailsPage: React.FC<UserDetailsPageProps> = ({
       ),
     },
     {
-      key: 'partnerName',
-      header: 'Ordered By (Partner)',
+      key: 'agentName',
+      header: 'Ordered By (Agent)',
       sortable: true,
       align: 'center',
       render: (order) => (
@@ -113,17 +113,17 @@ export const UserDetailsPage: React.FC<UserDetailsPageProps> = ({
           {onSelectAgent ? (
             <button
               type="button"
-              onClick={() => onSelectAgent(order.partnerId)}
+              onClick={() => onSelectAgent(order.agentId)}
               className="font-mono text-xs font-semibold text-primary hover:underline cursor-pointer"
             >
-              {order.partnerId}
+              {order.agentId}
             </button>
           ) : (
             <div className="font-mono text-xs font-semibold text-primary">
-              {order.partnerId}
+              {order.agentId}
             </div>
           )}
-          <div className="text-[11px] text-muted">{order.partnerName}</div>
+          <div className="text-[11px] text-muted">{order.agentName}</div>
         </div>
       ),
     },
@@ -379,8 +379,8 @@ export const UserDetailsPage: React.FC<UserDetailsPageProps> = ({
           data={userOrders}
           columns={orderColumns}
           keyExtractor={(order) => order.id}
-          searchPlaceholder="Search by order ID, product, or partner..."
-          searchKeys={['id', 'productName', 'partnerId', 'partnerName', 'paymentMethod']}
+          searchPlaceholder="Search by order ID, product, or agent..."
+          searchKeys={['id', 'productName', 'agentId', 'agentName', 'paymentMethod']}
           filterTabs={[
             { label: 'All Orders', filterFn: () => true },
             { label: 'Completed', filterFn: (order) => order.status === 'Completed' },

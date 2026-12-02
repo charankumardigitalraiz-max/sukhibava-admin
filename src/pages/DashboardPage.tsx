@@ -1,24 +1,27 @@
 import React, { useState } from 'react'
-import { Download, Users, UserCheck, TrendingUp, Wallet, Trash2, ArrowLeft } from 'lucide-react'
+import { Download, Users, UserCheck, TrendingUp, Wallet, Trash2, ArrowLeft, Eye, ShoppingBag } from 'lucide-react'
 import {
   summaryMetrics,
   weeklyTrends,
   monthlyTrends,
   hourlyTraffic,
   networkMembersList,
+  productOrdersList,
 } from '../data/mockData'
 import type { NetworkMember } from '../types/dashboard'
 import { StatCardGrid, type StatItem } from '../components/common/StatCard'
-import { DataTable, type Column } from '../components/common/DataTable'
 import { Card } from '../components/common/Card'
 import { Avatar } from '../components/common/Avatar'
 import { ConfirmDeleteModal } from '../components/common/ConfirmDeleteModal'
-import { TableActions } from '../components/common/TableActions'
 import { AnalyticsChart } from '../components/dashboard/AnalyticsChart'
 import { HourlyTrafficBarChart } from '../components/dashboard/HourlyTrafficBarChart'
 import { Button } from '../components/common/Button'
 
-export const DashboardPage: React.FC = () => {
+interface DashboardPageProps {
+  onSelectOrder?: (orderId: string) => void
+}
+
+export const DashboardPage: React.FC<DashboardPageProps> = ({ onSelectOrder }) => {
   const [timeRange, setTimeRange] = useState<'today' | 'week' | 'month'>('week')
 
   const [allNewUsers, setAllNewUsers] = useState<NetworkMember[]>(networkMembersList)
@@ -78,16 +81,16 @@ export const DashboardPage: React.FC = () => {
   const rangeMetricsMap = {
     today: [
       { id: 'total_users', title: 'Total Users', value: '148', period: 'Today', change: '+12.4%', isPositive: true, accentColor: 'primary' as const },
-      { id: 'active_partners', title: 'Active Partners', value: '36', period: 'Today', change: '+5.2%', isPositive: true, accentColor: 'emerald' as const },
-      { id: 'total_bv', title: 'Business Volume', value: '18.4k BV', period: 'Today', change: '+9.8%', isPositive: true, accentColor: 'sky' as const },
+      { id: 'active_agents', title: 'Active Agents', value: '36', period: 'Today', change: '+5.2%', isPositive: true, accentColor: 'emerald' as const },
+      { id: 'total_bv', title: 'Business Volume', value: '18,400', period: 'Today', change: '+9.8%', isPositive: true, accentColor: 'sky' as const },
       { id: 'total_payouts', title: 'Payouts', value: '₹42,500', period: 'Today', change: '+6.1%', isPositive: true, accentColor: 'amber' as const },
     ],
     week: summaryMetrics,
     month: [
       { id: 'total_users', title: 'Total Users', value: '18,492', period: 'This Month', change: '+18.6%', isPositive: true, accentColor: 'primary' as const },
-      { id: 'active_partners', title: 'Active Partners', value: '1,240', period: 'This Month', change: '+11.3%', isPositive: true, accentColor: 'emerald' as const },
-      { id: 'total_bv', title: 'Business Volume', value: '1.84M BV', period: 'This Month', change: '+22.1%', isPositive: true, accentColor: 'sky' as const },
-      { id: 'total_payouts', title: 'Payouts', value: '₹14.8L', period: 'This Month', change: '+15.4%', isPositive: true, accentColor: 'amber' as const },
+      { id: 'active_agents', title: 'Active Agents', value: '1,240', period: 'This Month', change: '+11.3%', isPositive: true, accentColor: 'emerald' as const },
+      { id: 'total_bv', title: 'Business Volume', value: '1,840,000', period: 'This Month', change: '+22.1%', isPositive: true, accentColor: 'sky' as const },
+      { id: 'total_payouts', title: 'Payouts', value: '₹14,80,000', period: 'This Month', change: '+15.4%', isPositive: true, accentColor: 'amber' as const },
     ],
   }
 
@@ -107,7 +110,14 @@ export const DashboardPage: React.FC = () => {
       ? allNewUsers.slice(-2).reverse()
       : timeRange === 'week'
         ? allNewUsers.slice(0, 5)
-        : allNewUsers
+        : allNewUsers.slice(0, 6)
+
+  const filteredLatestOrders =
+    timeRange === 'today'
+      ? productOrdersList.slice(0, 2)
+      : timeRange === 'week'
+        ? productOrdersList.slice(0, 5)
+        : productOrdersList.slice(0, 6)
 
   const filteredWeeklyTrends =
     timeRange === 'today'
@@ -145,73 +155,15 @@ export const DashboardPage: React.FC = () => {
     URL.revokeObjectURL(url)
   }
 
-  const newUserColumns: Column<NetworkMember>[] = [
-    {
-      key: 'id',
-      header: 'User ID',
-      render: (item) => (
-        <span className="font-mono text-xs font-semibold text-heading">{item.id}</span>
-      ),
-    },
-    {
-      key: 'name',
-      header: 'User Name',
-      render: (item) => (
-        <div className="flex items-center gap-2.5">
-          <Avatar name={item.name} size="sm" />
-          <div>
-            <div className="text-sm font-medium text-heading leading-snug">{item.name}</div>
-            <div className="text-xs font-medium text-text/75 leading-snug">{item.phone || '—'}</div>
-          </div>
-        </div>
-      ),
-    },
-    {
-      key: 'sponsorId',
-      header: 'Sponsor ID',
-      render: (item) => (
-        <div>
-          <button
-            type="button"
-            onClick={() => handleOpenSponsor(item.sponsorId, item.sponsorName)}
-            className="font-mono text-xs font-semibold tracking-wider text-primary hover:text-primary-800 hover:underline underline-offset-2 cursor-pointer text-left"
-          >
-            {item.sponsorId}
-          </button>
-          <div className="text-xs font-medium text-text/80 mt-0.5">{item.sponsorName}</div>
-        </div>
-      ),
-    },
-    {
-      key: 'personalBV',
-      header: 'Package BV',
-      render: (item) => (
-        <span className="text-[13px] font-semibold text-primary-700 tabular-nums">
-          {item.personalBV.toLocaleString()} BV
-        </span>
-      ),
-    },
-    {
-      key: 'joinDate',
-      header: 'Join Date',
-      render: (item) => (
-        <span className="text-[13px] font-medium text-text tabular-nums">{item.joinDate}</span>
-      ),
-    },
-    {
-      key: 'actions',
-      header: 'Actions',
-      align: 'right',
-      render: (item) => (
-        <TableActions
-          onView={() => setSelectedUser(item)}
-          onDelete={() => setUserToDelete(item)}
-          viewTitle="View User"
-          deleteTitle="Delete User"
-        />
-      ),
-    },
-  ]
+  const getOrderStatusClass = (status: 'Completed' | 'Pending' | 'Cancelled') => {
+    if (status === 'Completed') {
+      return 'bg-primary text-white'
+    }
+    if (status === 'Pending') {
+      return 'bg-amber-500 text-white'
+    }
+    return 'bg-rose-600 text-white'
+  }
 
   if (selectedUser) {
     return (
@@ -366,17 +318,144 @@ export const DashboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. New Users Table */}
-      <div className="space-y-3 animate-fade-up-delay-2">
-        <h2 className="text-sm font-semibold text-heading">New Users</h2>
-        <DataTable
-          data={filteredNewUsers}
-          columns={newUserColumns}
-          keyExtractor={(item) => item.id}
-          searchPlaceholder="Search by user ID, name, or sponsor ID..."
-          searchKeys={['id', 'name', 'sponsorId', 'sponsorName', 'phone']}
-          pageSize={5}
-        />
+      {/* 3. New Users & Latest Orders Cards */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 animate-fade-up-delay-2">
+        {/* Left Card: New Users */}
+        <Card padding="lg" className="flex flex-col">
+          <div className="flex items-center justify-between pb-3 border-b border-border-subtle">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary-50 border border-primary-200/70 text-primary">
+                <Users size={15} strokeWidth={2} />
+              </div>
+              <h2 className="text-sm font-semibold text-heading">New Users</h2>
+            </div>
+          </div>
+
+          <div className="mt-4 space-y-2.5">
+            {filteredNewUsers.map((item) => (
+              <div
+                key={item.id}
+                className="flex items-center justify-between gap-3 rounded-md border border-border bg-surface p-3.5 shadow-xs transition-all duration-150 hover:border-primary/40 hover:shadow-sm"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <Avatar name={item.name} size="sm" />
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium text-heading truncate">{item.name}</span>
+                      {/* <span className="font-mono text-[11px] font-semibold text-muted shrink-0">
+                        {item.id}
+                      </span> */}
+                    </div>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted">
+                      <span>{item.phone || '—'}</span>
+                      <span>·</span>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenSponsor(item.sponsorId, item.sponsorName)}
+                        className="font-mono font-semibold text-primary hover:text-primary-800 hover:underline underline-offset-2 cursor-pointer"
+                      >
+                        {item.sponsorId}
+                      </button>
+                      <span>·</span>
+                      <span className="tabular-nums">{item.joinDate}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <span className="rounded-lg bg-primary-50 border border-primary-200/70 px-2.5 py-1 text-xs font-semibold text-primary-700 tabular-nums">
+                    {item.personalBV.toLocaleString()} BV
+                  </span>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedUser(item)}
+                      title="View User"
+                      aria-label={`View ${item.name}`}
+                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-primary-200 bg-primary-50 text-primary-700 hover:bg-primary-100 hover:text-primary-800 transition-colors cursor-pointer"
+                    >
+                      <Eye size={15} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setUserToDelete(item)}
+                      title="Delete User"
+                      aria-label={`Delete ${item.name}`}
+                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 hover:text-rose-700 transition-colors cursor-pointer"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+
+        {/* Right Card: Latest Orders */}
+        <Card padding="lg" className="flex flex-col">
+          <div className="flex items-center justify-between pb-3 border-b border-border-subtle">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-secondary-50 border border-secondary-200/70 text-secondary">
+                <ShoppingBag size={15} strokeWidth={2} />
+              </div>
+              <h2 className="text-sm font-semibold text-heading">Latest Orders</h2>
+            </div>
+          </div>
+
+          <div className="mt-4 space-y-2.5">
+            {filteredLatestOrders.map((order) => (
+              <div
+                key={order.id}
+                className="relative overflow-hidden flex items-center justify-between gap-3 rounded-md border border-border bg-surface p-3.5 pr-16 shadow-xs transition-all duration-150 hover:border-primary/40 hover:shadow-sm"
+              >
+                <span
+                  className={`pointer-events-none absolute top-[15px] -right-[40px] w-32 rotate-45 py-0.5 text-center text-[8.5px] font-bold uppercase tracking-wide shadow-xs ${getOrderStatusClass(order.status)}`}
+                >
+                  {order.status}
+                </span>
+
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface border border-border-subtle text-secondary">
+                    <ShoppingBag size={15} strokeWidth={1.85} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium text-heading truncate">
+                        {order.productName}
+                      </span>
+                      <span className="font-mono text-[11px] font-semibold text-primary shrink-0">
+                        {order.id}
+                      </span>
+                    </div>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted">
+                      <span className="truncate">{order.orderedForName}</span>
+                      <span>·</span>
+                      <span className="font-mono">{order.agentId}</span>
+                      <span>·</span>
+                      <span className="tabular-nums">{order.orderDate}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <span className="text-sm font-semibold text-heading tabular-nums">
+                    ₹{order.amount.toLocaleString('en-IN')}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onSelectOrder?.(order.id)}
+                    title="View Order"
+                    aria-label={`View order ${order.id}`}
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-primary-200 bg-primary-50 text-primary-700 hover:bg-primary-100 hover:text-primary-800 transition-colors cursor-pointer"
+                  >
+                    <Eye size={15} />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
       </div>
 
       <ConfirmDeleteModal

@@ -72,7 +72,7 @@ export const HelpDocsPage: React.FC = () => {
       category: 'compliance',
       question: 'What is Spillover and how does auto-placement work?',
       answer:
-        'Since a distributor can only have two front-line positions (Left and Right), any additional partners they sponsor "spill over" into open positions beneath existing team members. If set to "Auto Balance", the system automatically places new recruits into the weaker leg to help balance the tree.',
+        'Since a distributor can only have two front-line positions (Left and Right), any additional agents they sponsor "spill over" into open positions beneath existing team members. If set to "Auto Balance", the system automatically places new recruits into the weaker leg to help balance the tree.',
     },
   ]
 
@@ -226,7 +226,7 @@ export const HelpDocsPage: React.FC = () => {
             </div>
           </div>
           <p className="text-xs font-normal text-slate-600 mt-3 leading-relaxed">
-            Instant 15% bonus on the first product order placed by any direct partner.
+            Instant 15% bonus on the first product order placed by any direct agent.
           </p>
         </Card>
       </div>
@@ -338,10 +338,10 @@ export const HelpDocsPage: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-sm font-medium text-slate-800">
-                  Partner Helpdesk & Support
+                  Agent Helpdesk & Support
                 </h3>
                 <p className="text-xs font-normal text-slate-400 mt-0.5">
-                  Reach out to the Sukhibava compliance and partner service team
+                  Reach out to the Sukhibava compliance and agent service team
                 </p>
               </div>
             </div>
@@ -362,7 +362,7 @@ export const HelpDocsPage: React.FC = () => {
                   <Phone size={13} />
                 </div>
                 <div>
-                  <div className="text-slate-400 text-[11px]">Toll-Free Partner Helpline</div>
+                  <div className="text-slate-400 text-[11px]">Toll-Free Agent Helpline</div>
                   <div className="text-slate-800 font-medium">1800-890-5442 (SUKHIBAVA)</div>
                 </div>
               </div>

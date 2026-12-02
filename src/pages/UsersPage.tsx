@@ -5,7 +5,12 @@ import {
   UserCheck,
   UserX,
   GitBranch,
+  Ban,
+  ShieldCheck,
+  TrendingUp,
 } from 'lucide-react'
+import { createPortal } from 'react-dom'
+import { useToast } from '../components/common/useToast'
 import { networkMembersList } from '../data/mockData'
 import type { NetworkMember } from '../types/dashboard'
 import { DataTable, type Column } from '../components/common/DataTable'
@@ -22,11 +27,45 @@ interface UsersPageProps {
 }
 
 export const UsersPage: React.FC<UsersPageProps> = ({ onSelectAgent, onSelectOrder }) => {
+  const toast = useToast()
   const [users, setUsers] = useState<NetworkMember[]>(networkMembersList)
   const [selectedUser, setSelectedUser] = useState<NetworkMember | null>(null)
   const [editingUser, setEditingUser] = useState<NetworkMember | null>(null)
   const [userToDelete, setUserToDelete] = useState<NetworkMember | null>(null)
+  const [topupUser, setTopupUser] = useState<NetworkMember | null>(null)
+  const [topupBvAmount, setTopupBvAmount] = useState('500')
   const [isAddUserOpen, setIsAddUserOpen] = useState(false)
+
+  const handleToggleBlockUser = (user: NetworkMember) => {
+    const nextStatus: NetworkMember['status'] =
+      user.status === 'Inactive' ? 'Active' : 'Inactive'
+    setUsers((prev) =>
+      prev.map((u) => (u.id === user.id ? { ...u, status: nextStatus } : u))
+    )
+    toast.info(
+      `${user.name} (${user.id}) marked as ${nextStatus}.`,
+      nextStatus === 'Inactive' ? 'Member Blocked' : 'Member Activated'
+    )
+  }
+
+  const handleTopupMember = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!topupUser) return
+    const bvToAdd = Math.max(1, Number(topupBvAmount) || 0)
+    setUsers((prev) =>
+      prev.map((u) =>
+        u.id === topupUser.id
+          ? { ...u, personalBV: u.personalBV + bvToAdd, status: 'Active' }
+          : u
+      )
+    )
+    toast.success(
+      `Topped up +${bvToAdd.toLocaleString('en-IN')} BV for ${topupUser.name}.`,
+      'Member Top-up Applied'
+    )
+    setTopupUser(null)
+    setTopupBvAmount('500')
+  }
 
   const [newUserName, setNewUserName] = useState('')
   const [newUserPhone, setNewUserPhone] = useState('')
@@ -214,14 +253,42 @@ export const UsersPage: React.FC<UsersPageProps> = ({ onSelectAgent, onSelectOrd
       header: 'Actions',
       align: 'right',
       render: (item) => (
-        <TableActions
-          onView={() => setSelectedUser(item)}
-          onEdit={() => openEditUserModal(item)}
-          onDelete={() => setUserToDelete(item)}
-          viewTitle="View User"
-          editTitle="Edit User"
-          deleteTitle="Delete User"
-        />
+        <div className="inline-flex items-center justify-end gap-1.5">
+          <button
+            type="button"
+            onClick={() => setTopupUser(item)}
+            title="Top-up BV / Activate"
+            aria-label="Top-up BV"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors cursor-pointer"
+          >
+            <TrendingUp size={13} />
+          </button>
+          <button
+            type="button"
+            onClick={() => handleToggleBlockUser(item)}
+            title={item.status === 'Inactive' ? 'Unblock User' : 'Block User'}
+            aria-label={item.status === 'Inactive' ? 'Unblock User' : 'Block User'}
+            className={`inline-flex h-7 w-7 items-center justify-center rounded-md border transition-colors cursor-pointer ${
+              item.status === 'Inactive'
+                ? 'border-primary-200 bg-primary-50 text-primary-700 hover:bg-primary-100'
+                : 'border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100'
+            }`}
+          >
+            {item.status === 'Inactive' ? (
+              <ShieldCheck size={13} />
+            ) : (
+              <Ban size={13} />
+            )}
+          </button>
+          <TableActions
+            onView={() => setSelectedUser(item)}
+            onEdit={() => openEditUserModal(item)}
+            onDelete={() => setUserToDelete(item)}
+            viewTitle="View User"
+            editTitle="Edit User"
+            deleteTitle="Delete User"
+          />
+        </div>
       ),
     },
   ]
@@ -351,6 +418,71 @@ export const UsersPage: React.FC<UsersPageProps> = ({ onSelectAgent, onSelectOrd
         onConfirm={confirmDeleteUser}
         onCancel={() => setUserToDelete(null)}
       />
+
+      {topupUser &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+            onClick={() => setTopupUser(null)}
+          >
+            <form
+              onSubmit={handleTopupMember}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 space-y-4 shadow-modal animate-fade-up"
+            >
+              <div className="flex items-center justify-between border-b border-border-subtle pb-3">
+                <div>
+                  <h3 className="text-base font-semibold text-heading">
+                    Top-up Member BV
+                  </h3>
+                  <p className="text-xs text-muted mt-0.5">
+                    {topupUser.name} ({topupUser.id}) · Current:{' '}
+                    {topupUser.personalBV.toLocaleString()} BV
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setTopupUser(null)}
+                  className="rounded-lg p-1.5 text-muted hover:bg-surface-soft cursor-pointer"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              <div className="text-xs">
+                <label className="block font-medium text-text mb-1">
+                  BV Points to Credit *
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  required
+                  value={topupBvAmount}
+                  onChange={(e) => setTopupBvAmount(e.target.value)}
+                  className="input-field"
+                />
+                <p className="text-[11px] text-muted mt-1">
+                  Also activates the member account if currently Inactive.
+                </p>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2 border-t border-border-subtle">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => setTopupUser(null)}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" size="sm" variant="primary">
+                  Apply Top-up
+                </Button>
+              </div>
+            </form>
+          </div>,
+          document.body
+        )}
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useEffect, useRef } from 'react'
 import {
   Search,
   RotateCcw,
@@ -17,7 +17,7 @@ import { TableActions } from '../components/common/TableActions'
 interface ReferralNode {
   id: string
   name: string
-  role: 'Admin' | 'Partner' | 'User'
+  role: 'Admin' | 'Agent' | 'User'
   phone?: string
   joinDate: string
   status: 'Active' | 'Inactive'
@@ -32,7 +32,7 @@ interface ReferralNode {
 interface FlatReferralMember {
   id: string
   name: string
-  role: 'Admin' | 'Partner' | 'User'
+  role: 'Admin' | 'Agent' | 'User'
   level: number
   sponsorId: string
   sponsorName: string
@@ -57,7 +57,7 @@ const referralTreeRoot: ReferralNode = {
     {
       id: 'AG260201',
       name: 'Aarav Sharma',
-      role: 'Partner',
+      role: 'Agent',
       phone: '+91 98480 11223',
       joinDate: '12 Jan 2026',
       status: 'Active',
@@ -70,7 +70,7 @@ const referralTreeRoot: ReferralNode = {
         {
           id: 'AG260203',
           name: 'Rohan Gupta',
-          role: 'Partner',
+          role: 'Agent',
           phone: '+91 98482 33445',
           joinDate: '02 Feb 2026',
           status: 'Active',
@@ -153,12 +153,40 @@ const referralTreeRoot: ReferralNode = {
           myBusiness: 450,
           children: [],
         },
+        {
+          id: 'SB260113',
+          name: 'Kiran Reddy',
+          role: 'User',
+          phone: '+91 98490 22334',
+          joinDate: '22 May 2026',
+          status: 'Active',
+          sponsorId: 'AG260201',
+          sponsorName: 'Aarav Sharma',
+          totalDownline: 0,
+          totalBV: 3800,
+          myBusiness: 380,
+          children: [],
+        },
+        {
+          id: 'SB260114',
+          name: 'Suresh Babu',
+          role: 'User',
+          phone: '+91 98491 55667',
+          joinDate: '28 May 2026',
+          status: 'Active',
+          sponsorId: 'AG260201',
+          sponsorName: 'Aarav Sharma',
+          totalDownline: 0,
+          totalBV: 5200,
+          myBusiness: 520,
+          children: [],
+        },
       ],
     },
     {
       id: 'AG260202',
       name: 'Meera Nambiar',
-      role: 'Partner',
+      role: 'Agent',
       phone: '+91 98481 22334',
       joinDate: '18 Jan 2026',
       status: 'Active',
@@ -201,7 +229,7 @@ const referralTreeRoot: ReferralNode = {
     {
       id: 'SB260111',
       name: 'Sanjay Rao',
-      role: 'Partner',
+      role: 'Agent',
       phone: '+91 98480 44551',
       joinDate: '25 Jan 2026',
       status: 'Active',
@@ -273,13 +301,71 @@ function findNodeAndPath(
   return null
 }
 
+function findNodeAndPathByQuery(
+  current: ReferralNode,
+  query: string,
+  path: ReferralNode[] = []
+): { node: ReferralNode; path: ReferralNode[] } | null {
+  const exact = findNodeAndPath(current, query, path)
+  if (exact) return exact
+
+  const q = query.trim().toLowerCase()
+  const nextPath = [...path, current]
+  if (
+    current.name.toLowerCase().includes(q) ||
+    current.id.toLowerCase().includes(q)
+  ) {
+    return { node: current, path: nextPath }
+  }
+  for (const child of current.children) {
+    const found = findNodeAndPathByQuery(child, query, nextPath)
+    if (found) return found
+  }
+  return null
+}
+
 export const GenealogyPage: React.FC = () => {
   const [viewRoot, setViewRoot] = useState<ReferralNode>(referralTreeRoot)
   const [breadcrumbs, setBreadcrumbs] = useState<ReferralNode[]>([referralTreeRoot])
   const [selectedNode, setSelectedNode] = useState<ReferralNode | null>(null)
+  const [overflowParent, setOverflowParent] = useState<ReferralNode | null>(null)
   const [searchId, setSearchId] = useState('')
   const [searchError, setSearchError] = useState('')
+  const [isSuggestionsOpen, setIsSuggestionsOpen] = useState(false)
   const [viewMode, setViewMode] = useState<'tree' | 'table'>('tree')
+  const searchBoxRef = useRef<HTMLDivElement>(null)
+
+  const allTreeMembers = useMemo(() => flattenReferrals(referralTreeRoot), [])
+  const searchSuggestions = useMemo(() => {
+    const q = searchId.trim().toLowerCase()
+    if (!q) return []
+    return allTreeMembers
+      .filter(
+        (m) =>
+          m.id.toLowerCase().includes(q) ||
+          m.name.toLowerCase().includes(q)
+      )
+      .slice(0, 6)
+  }, [allTreeMembers, searchId])
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target as Node)) {
+        setIsSuggestionsOpen(false)
+      }
+    }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsSuggestionsOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [])
 
   const flatMembers = useMemo(() => flattenReferrals(viewRoot), [viewRoot])
   const networkMembersOnly = useMemo(
@@ -293,17 +379,25 @@ export const GenealogyPage: React.FC = () => {
     setBreadcrumbs(found ? found.path : [referralTreeRoot, node])
   }
 
+  const handleSelectSuggestion = (member: FlatReferralMember) => {
+    setSearchId(`${member.name} (${member.id})`)
+    setSearchError('')
+    setIsSuggestionsOpen(false)
+    handleDrillDown(member.node)
+  }
+
   const handleSearchUserId = (e: React.FormEvent) => {
     e.preventDefault()
     const query = searchId.trim()
+    setIsSuggestionsOpen(false)
     if (!query) {
       setSearchError('')
       handleResetToRoot()
       return
     }
-    const found = findNodeAndPath(referralTreeRoot, query)
+    const found = findNodeAndPathByQuery(referralTreeRoot, query)
     if (!found) {
-      setSearchError(`No member found with ID "${query}".`)
+      setSearchError(`No member found matching "${query}".`)
       return
     }
     setSearchError('')
@@ -416,21 +510,31 @@ export const GenealogyPage: React.FC = () => {
       )
     }
 
-    const isPartner = node.role === 'Partner' || node.role === 'Admin'
-    const circleStyle = isPartner
+    const isAgent = node.role === 'Agent' || node.role === 'Admin'
+    const circleStyle = isAgent
       ? 'border-secondary bg-secondary-50 text-secondary-700'
       : 'border-primary bg-primary-50 text-primary-700'
-    const textStyle = isPartner ? 'text-secondary-700' : 'text-primary-700'
+    const textStyle = isAgent ? 'text-secondary-700' : 'text-primary-700'
 
     return (
       <div key={node.id} className="group relative flex flex-col items-center text-center w-32">
-        <button
-          type="button"
-          onClick={() => handleDrillDown(node)}
-          className={`flex h-14 w-14 items-center justify-center rounded-full border-2 shadow-xs transition-transform group-hover:scale-105 cursor-pointer ${circleStyle}`}
-        >
-          <UserIcon size={22} strokeWidth={2} />
-        </button>
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => handleDrillDown(node)}
+            className={`flex h-14 w-14 items-center justify-center rounded-full border-2 shadow-xs transition-transform group-hover:scale-105 cursor-pointer ${circleStyle}`}
+          >
+            <UserIcon size={22} strokeWidth={2} />
+          </button>
+          {node.children.length > 3 && (
+            <span
+              title={`${node.children.length} direct referrals`}
+              className="absolute -top-1 -right-2 rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-bold text-white shadow-xs ring-2 ring-surface tabular-nums"
+            >
+              +{node.children.length - 2}
+            </span>
+          )}
+        </div>
 
         <button
           type="button"
@@ -463,12 +567,41 @@ export const GenealogyPage: React.FC = () => {
     )
   }
 
-  // Build 3-slot level 1 and 3-slot level 2 under each (matching mart/tree/user-tree 3-leg layout)
-  const level1Slots: (ReferralNode | null)[] = [
-    viewRoot.children[0] ?? null,
-    viewRoot.children[1] ?? null,
-    viewRoot.children[2] ?? null,
-  ]
+  const renderOverflowBadge = (parentNode: ReferralNode, key: string) => {
+    const extraCount = parentNode.children.length - 2
+    return (
+      <div key={key} className="group relative flex flex-col items-center text-center w-32">
+        <button
+          type="button"
+          onClick={() => setOverflowParent(parentNode)}
+          className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-primary to-primary-700 text-base font-bold text-white ring-2 ring-primary/35 shadow-md transition-transform group-hover:scale-105 cursor-pointer tabular-nums"
+          title={`View all ${parentNode.children.length} referrals`}
+        >
+          +{extraCount}
+        </button>
+        <button
+          type="button"
+          onClick={() => setOverflowParent(parentNode)}
+          className="mt-2 inline-flex items-center rounded-full border border-primary-200 bg-primary-50 px-2.5 py-0.5 text-[11px] font-semibold text-primary-700 hover:bg-primary-100 transition-colors cursor-pointer"
+        >
+          +{extraCount} More Users
+        </button>
+        <span className="mt-0.5 text-[11px] font-medium text-muted">
+          ({parentNode.children.length} total)
+        </span>
+      </div>
+    )
+  }
+
+  // Keep 3 equal slots per level; when >3 referrals exist, show 2 + "+N More" overflow badge
+  const hasLevel1Overflow = viewRoot.children.length > 3
+  const level1Slots: (ReferralNode | null)[] = hasLevel1Overflow
+    ? [viewRoot.children[0], viewRoot.children[1], null]
+    : [
+        viewRoot.children[0] ?? null,
+        viewRoot.children[1] ?? null,
+        viewRoot.children[2] ?? null,
+      ]
 
   return (
     <div className="space-y-5">
@@ -523,7 +656,7 @@ export const GenealogyPage: React.FC = () => {
             <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-secondary bg-secondary-50 text-secondary-700">
               <UserIcon size={14} />
             </span>
-            <span>Partners</span>
+            <span>Agents</span>
           </div>
           <div className="flex items-center gap-2 text-xs font-medium text-muted">
             <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-dashed border-border bg-surface-soft text-muted">
@@ -534,14 +667,62 @@ export const GenealogyPage: React.FC = () => {
         </div>
 
         <form onSubmit={handleSearchUserId} className="flex flex-wrap items-center gap-2 lg:justify-end">
-          <label className="text-xs font-medium text-muted">Enter User ID</label>
-          <input
-            type="text"
-            value={searchId}
-            onChange={(e) => setSearchId(e.target.value)}
-            placeholder="e.g. AG260201"
-            className="input-field w-44"
-          />
+          <label className="text-xs font-medium text-muted">User ID / Name</label>
+          <div className="relative" ref={searchBoxRef}>
+            <input
+              type="text"
+              value={searchId}
+              onFocus={() => setIsSuggestionsOpen(true)}
+              onChange={(e) => {
+                setSearchId(e.target.value)
+                setIsSuggestionsOpen(true)
+              }}
+              placeholder="e.g. AG260201 or Aarav"
+              className="input-field w-52 sm:w-56"
+            />
+
+            {isSuggestionsOpen && searchId.trim().length > 0 && (
+              <div className="absolute left-0 top-full mt-1.5 w-72 sm:w-80 rounded-xl border border-border bg-surface shadow-modal z-40 animate-fade-up overflow-hidden">
+                {searchSuggestions.length === 0 ? (
+                  <div className="px-3.5 py-3 text-xs text-muted">
+                    No matching member found
+                  </div>
+                ) : (
+                  <div className="divide-y divide-border-subtle max-h-64 overflow-y-auto custom-scrollbar">
+                    {searchSuggestions.map((member) => (
+                      <button
+                        key={member.id}
+                        type="button"
+                        onClick={() => handleSelectSuggestion(member)}
+                        className="w-full flex items-center justify-between gap-2.5 px-3 py-2 text-left hover:bg-surface-soft transition-colors cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <Avatar name={member.name} size="sm" />
+                          <div className="min-w-0">
+                            <div className="text-xs font-semibold text-heading truncate">
+                              {member.name}
+                            </div>
+                            <div className="text-[11px] font-mono text-muted truncate">
+                              {member.id} · {member.totalBV.toLocaleString()} BV
+                            </div>
+                          </div>
+                        </div>
+                        <span
+                          className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                            member.role === 'Agent' || member.role === 'Admin'
+                              ? 'bg-secondary-50 text-secondary-700 border border-secondary-200'
+                              : 'bg-primary-50 text-primary-700 border border-primary-200'
+                          }`}
+                        >
+                          {member.role}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
           <Button type="submit" size="sm" variant="optional" icon={<Search size={13} />}>
             Search
           </Button>
@@ -592,21 +773,34 @@ export const GenealogyPage: React.FC = () => {
               />
 
               {level1Slots.map((child, idx) => {
+                const isLevel1OverflowSlot = hasLevel1Overflow && idx === 2
+                const hasLevel2Overflow = Boolean(child && child.children.length > 3)
                 const level2Slots: (ReferralNode | null)[] = child
-                  ? [
-                      child.children[0] ?? null,
-                      child.children[1] ?? null,
-                      child.children[2] ?? null,
-                    ]
+                  ? hasLevel2Overflow
+                    ? [child.children[0], child.children[1], null]
+                    : [
+                        child.children[0] ?? null,
+                        child.children[1] ?? null,
+                        child.children[2] ?? null,
+                      ]
                   : [null, null, null]
 
                 return (
-                  <div key={child?.id ?? `empty-l1-${idx}`} className="relative flex flex-col items-center">
+                  <div
+                    key={
+                      isLevel1OverflowSlot
+                        ? `overflow-l1-${viewRoot.id}`
+                        : child?.id ?? `empty-l1-${idx}`
+                    }
+                    className="relative flex flex-col items-center"
+                  >
                     <div className="absolute -top-6 h-6 w-px bg-border" />
-                    {renderNodeBadge(child, `l1-${idx}`)}
+                    {isLevel1OverflowSlot
+                      ? renderOverflowBadge(viewRoot, `overflow-l1-${viewRoot.id}`)
+                      : renderNodeBadge(child, `l1-${idx}`)}
 
                     {/* Level 2 (3 slots under each Level-1 node) */}
-                    {child && (
+                    {!isLevel1OverflowSlot && child && (
                       <>
                         <div className="h-5 w-px bg-border" />
                         <div className="relative flex items-start justify-center gap-3 pt-5">
@@ -614,15 +808,24 @@ export const GenealogyPage: React.FC = () => {
                             className="absolute top-0 h-px bg-border"
                             style={{ left: '16.66%', right: '16.66%' }}
                           />
-                          {level2Slots.map((grandChild, gIdx) => (
-                            <div
-                              key={grandChild?.id ?? `empty-l2-${idx}-${gIdx}`}
-                              className="relative flex flex-col items-center"
-                            >
-                              <div className="absolute -top-5 h-5 w-px bg-border" />
-                              {renderNodeBadge(grandChild, `l2-${idx}-${gIdx}`)}
-                            </div>
-                          ))}
+                          {level2Slots.map((grandChild, gIdx) => {
+                            const isLevel2OverflowSlot = hasLevel2Overflow && gIdx === 2
+                            return (
+                              <div
+                                key={
+                                  isLevel2OverflowSlot
+                                    ? `overflow-l2-${child.id}`
+                                    : grandChild?.id ?? `empty-l2-${idx}-${gIdx}`
+                                }
+                                className="relative flex flex-col items-center"
+                              >
+                                <div className="absolute -top-5 h-5 w-px bg-border" />
+                                {isLevel2OverflowSlot
+                                  ? renderOverflowBadge(child, `overflow-l2-${child.id}`)
+                                  : renderNodeBadge(grandChild, `l2-${idx}-${gIdx}`)}
+                              </div>
+                            )
+                          })}
                         </div>
                       </>
                     )}
@@ -641,10 +844,89 @@ export const GenealogyPage: React.FC = () => {
           searchKeys={['id', 'name', 'sponsorId', 'sponsorName', 'role']}
           filterTabs={[
             { label: 'All Members', filterFn: () => true },
-            { label: 'Partners', filterFn: (item) => item.role === 'Partner' },
+            { label: 'Agents', filterFn: (item) => item.role === 'Agent' },
             { label: 'Users', filterFn: (item) => item.role === 'User' },
           ]}
         />
+      )}
+
+      {overflowParent && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-xs p-4">
+          <div className="w-full max-w-lg rounded-xl border border-border bg-surface p-5 shadow-modal animate-fade-up">
+            <div className="flex items-center justify-between border-b border-border-subtle pb-3">
+              <div>
+                <h3 className="text-base font-semibold text-heading">
+                  All Direct Referrals · {overflowParent.name}
+                </h3>
+                <p className="text-xs font-mono text-muted mt-0.5">
+                  {overflowParent.id} · {overflowParent.children.length} referrals
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setOverflowParent(null)}
+                className="rounded-md p-1 text-muted hover:bg-surface-soft cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="mt-3 max-h-80 space-y-2 overflow-y-auto pr-1 custom-scrollbar">
+              {overflowParent.children.map((refNode) => (
+                <div
+                  key={refNode.id}
+                  className="flex items-center justify-between gap-3 rounded-lg border border-border-subtle bg-surface-soft/60 px-3 py-2.5"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Avatar name={refNode.name} size="sm" />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-semibold text-heading truncate">
+                          {refNode.name}
+                        </span>
+                        <span
+                          className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                            refNode.role === 'Agent'
+                              ? 'bg-secondary-50 text-secondary-700 border border-secondary-200'
+                              : 'bg-primary-50 text-primary-700 border border-primary-200'
+                          }`}
+                        >
+                          {refNode.role}
+                        </span>
+                      </div>
+                      <div className="text-[11px] font-mono text-muted">
+                        {refNode.id} · {refNode.totalBV.toLocaleString()} BV
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => {
+                        setSelectedNode(refNode)
+                        setOverflowParent(null)
+                      }}
+                    >
+                      Details
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="primary"
+                      onClick={() => {
+                        handleDrillDown(refNode)
+                        setOverflowParent(null)
+                      }}
+                    >
+                      Open Tree
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       )}
 
       {selectedNode && (

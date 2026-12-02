@@ -63,10 +63,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
             Sukhibava Agro Projects · Operations Portal
           </span>
           <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight leading-tight text-white">
-            Manage Partners, Users &amp; Orders in One Place
+            Manage Agents, Users &amp; Orders in One Place
           </h1>
           <p className="text-sm text-white/75 leading-relaxed max-w-xl">
-            Approve single-use partner onboarding requests, monitor product orders and
+            Approve single-use agent onboarding requests, monitor product orders and
             business volume, and track your referral network securely.
           </p>
         </div>

@@ -8,7 +8,7 @@ import {
 } from 'lucide-react'
 import {
   productOrdersList,
-  agentsPartnersList,
+  agentsList,
   networkMembersList,
   productsList,
 } from '../data/mockData'
@@ -39,7 +39,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
   const [isPlaceOrderOpen, setIsPlaceOrderOpen] = useState(false)
 
   // Place Order form state
-  const [partnerId, setPartnerId] = useState(agentsPartnersList[0]?.agentId || 'AG260201')
+  const [agentId, setAgentId] = useState(agentsList[0]?.agentId || 'AG260201')
   const [orderForType, setOrderForType] = useState<'self' | 'user'>('user')
   const [targetUserId, setTargetUserId] = useState(networkMembersList[2]?.id || 'SB260103')
   const [productId, setProductId] = useState(productsList[0]?.id || 'PRD-101')
@@ -53,16 +53,16 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
 
   const handlePlaceOrder = (e: React.FormEvent) => {
     e.preventDefault()
-    const partner = agentsPartnersList.find((a) => a.agentId === partnerId) || agentsPartnersList[0]
+    const agent = agentsList.find((a) => a.agentId === agentId) || agentsList[0]
     const targetUser =
       orderForType === 'self'
-        ? { id: partner.userId, name: `${partner.name} (Self)` }
+        ? { id: agent.userId, name: `${agent.name} (Self)` }
         : networkMembersList.find((u) => u.id === targetUserId) || networkMembersList[0]
 
     const created: ProductOrder = {
       id: `ORD-${5012 + orders.length}`,
-      partnerId: partner.agentId,
-      partnerName: partner.name,
+      agentId: agent.agentId,
+      agentName: agent.name,
       orderedForId: targetUser.id,
       orderedForName: targetUser.name,
       productName: selectedProductObj.name,
@@ -143,13 +143,13 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
       ),
     },
     {
-      key: 'partnerName',
-      header: 'Partner (Placed By)',
+      key: 'agentName',
+      header: 'Agent (Placed By)',
       sortable: true,
       render: (item) => (
         <div>
-          <div className="text-sm font-medium text-heading">{item.partnerName}</div>
-          <div className="text-xs font-mono text-primary font-semibold">{item.partnerId}</div>
+          <div className="text-sm font-medium text-heading">{item.agentName}</div>
+          <div className="text-xs font-mono text-primary font-semibold">{item.agentId}</div>
         </div>
       ),
     },
@@ -272,7 +272,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
             Product Orders
           </h1>
           <p className="text-xs text-muted mt-0.5">
-            Track partner self-orders and orders placed for other users
+            Track agent self-orders and orders placed for other users
           </p>
         </div>
         {/* 
@@ -292,8 +292,8 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
         data={orders}
         columns={columns}
         keyExtractor={(item) => item.id}
-        searchPlaceholder="Search by Order ID, partner, user ID, or product..."
-        searchKeys={['id', 'partnerName', 'partnerId', 'orderedForName', 'orderedForId', 'productName']}
+        searchPlaceholder="Search by Order ID, agent, user ID, or product..."
+        searchKeys={['id', 'agentName', 'agentId', 'orderedForName', 'orderedForId', 'productName']}
         filterTabs={[
           { label: 'All Orders', filterFn: () => true },
           { label: 'Completed', filterFn: (item) => item.status === 'Completed' },
@@ -301,7 +301,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
         ]}
       />
 
-      {/* Place Order Modal (Partner orders for Self or Another User) */}
+      {/* Place Order Modal (Agent orders for Self or Another User) */}
       {isPlaceOrderOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-xs p-4">
           <form
@@ -321,13 +321,13 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
 
             <div className="space-y-3 py-4 text-xs">
               <div>
-                <label className="block text-muted mb-1 font-medium">Partner Account (Placed By)</label>
+                <label className="block text-muted mb-1 font-medium">Agent Account (Placed By)</label>
                 <select
-                  value={partnerId}
-                  onChange={(e) => setPartnerId(e.target.value)}
+                  value={agentId}
+                  onChange={(e) => setAgentId(e.target.value)}
                   className="input-field"
                 >
-                  {agentsPartnersList.map((a) => (
+                  {agentsList.map((a) => (
                     <option key={a.id} value={a.agentId}>
                       {a.agentId} — {a.name} ({a.designation})
                     </option>
@@ -346,7 +346,7 @@ export const OrdersPage: React.FC<OrdersPageProps> = ({
                       : 'border-border bg-surface text-muted'
                       }`}
                   >
-                    Self (Partner Account)
+                    Self (Agent Account)
                   </button>
                   <button
                     type="button"

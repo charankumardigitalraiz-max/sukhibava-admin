@@ -13,14 +13,14 @@ export const PayoutsPage: React.FC = () => {
       header: 'Transaction ID',
       sortable: true,
       render: (item) => (
-        <span className="font-mono text-xs font-normal text-slate-600 bg-slate-100/80 border border-slate-200/80 px-2 py-1 rounded-md">
+        <span className="font-mono text-xs font-semibold text-heading whitespace-nowrap">
           {item.id}
         </span>
       ),
     },
     {
       key: 'memberName',
-      header: 'Partner Name',
+      header: 'Agent Name',
       sortable: true,
       render: (item) => (
         <div>
@@ -34,16 +34,33 @@ export const PayoutsPage: React.FC = () => {
       header: 'Withdrawal Mode',
       sortable: true,
       render: (item) => (
-        <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-normal text-slate-700 border border-slate-200/60">
+        <span
+          className={`inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${
+            item.method === 'Bank Wire'
+              ? 'bg-primary-50 text-primary-700 border-primary-200'
+              : item.method === 'UPI / IMPS'
+                ? 'bg-sky-50 text-sky-700 border-sky-200'
+                : 'bg-secondary-50 text-secondary-700 border-secondary-200'
+          }`}
+        >
           {item.method}
         </span>
       ),
     },
     {
       key: 'date',
-      header: 'Settlement Date',
+      header: 'Settlement Date & Time',
       sortable: true,
-      render: (item) => <span className="text-[13px] text-slate-600 tabular-nums">{item.date}</span>,
+      render: (item) => (
+        <div className="whitespace-nowrap">
+          <div className="text-[13px] font-medium text-heading tabular-nums">
+            {item.date}
+          </div>
+          {item.time && (
+            <div className="text-[11px] text-muted tabular-nums">{item.time}</div>
+          )}
+        </div>
+      ),
     },
     {
       key: 'grossAmount',
@@ -53,7 +70,7 @@ export const PayoutsPage: React.FC = () => {
     },
     {
       key: 'tdsDeduction',
-      header: 'TDS (5%)',
+      header: 'Tax (5%)',
       render: (item) => <span className="text-[13px] font-normal text-rose-600 tabular-nums">-{item.tdsDeduction}</span>,
     },
     {
@@ -123,7 +140,7 @@ export const PayoutsPage: React.FC = () => {
     },
     {
       id: 'tds_deduction',
-      title: 'Statutory TDS (5%)',
+      title: 'Tax (5%)',
       value: '₹62,250',
       subtitle: 'Govt challan deposit',
       change: '',
@@ -170,7 +187,7 @@ export const PayoutsPage: React.FC = () => {
         data={payoutTransactionsList}
         columns={columns}
         keyExtractor={(item) => item.id}
-        searchPlaceholder="Search transaction ID, partner name, mode..."
+        searchPlaceholder="Search transaction ID, agent name, mode..."
         searchKeys={['id', 'memberName', 'memberId', 'method']}
         filterTabs={filterTabs}
         pageSize={6}

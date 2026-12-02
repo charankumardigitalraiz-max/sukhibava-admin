@@ -41,6 +41,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
       {/* Main Container (Independent Scroll) */}
       <div className="flex flex-1 flex-col min-w-0 h-full overflow-y-auto custom-scrollbar">
         <Header
+          isSidebarOpen={sidebarOpen}
           onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
           onNewAppointment={onNewAppointment}
           onNavigate={setActiveTab}

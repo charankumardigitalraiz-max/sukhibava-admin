@@ -13,7 +13,7 @@ export const CommissionsPage: React.FC = () => {
       header: 'Entry ID',
       sortable: true,
       render: (item) => (
-        <span className="font-mono text-xs font-normal text-slate-600 bg-slate-100/80 border border-slate-200/80 px-2 py-1 rounded-md">
+        <span className="font-mono text-xs font-semibold text-heading whitespace-nowrap">
           {item.id}
         </span>
       ),
@@ -37,8 +37,8 @@ export const CommissionsPage: React.FC = () => {
       sortable: true,
       render: (item) => (
         <div>
-          <div className="text-[13px] font-normal text-slate-800 leading-snug">{item.memberName}</div>
-          <div className="text-xs font-mono text-slate-500 leading-snug mt-0.5">{item.memberId}</div>
+          <div className="text-sm font-medium text-heading leading-snug">{item.memberName}</div>
+          <div className="text-xs font-mono font-semibold text-primary leading-snug mt-0.5">{item.memberId}</div>
         </div>
       ),
     },

@@ -12,6 +12,12 @@ import {
   LifeBuoy,
   Package,
   ShoppingBag,
+  ArrowLeftRight,
+  // Coins,
+  CreditCard,
+  // Award,
+  Wallet,
+  // KeyRound,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Avatar } from '../common/Avatar'
@@ -47,11 +53,13 @@ const MAIN_NAVIGATION: NavItem[] = [
     badge: '18k',
     children: [
       { id: 'members-users', label: 'Users' },
-      { id: 'members-agents', label: 'Partners' },
+      { id: 'members-agents', label: 'Agents' },
+      { id: 'members-add-agent', label: 'Create Agent' },
     ],
   },
 
   { id: 'orders', label: 'Orders', icon: ShoppingBag },
+
   {
     id: 'products',
     label: 'Products',
@@ -64,10 +72,13 @@ const MAIN_NAVIGATION: NavItem[] = [
   },
   { id: 'genealogy', label: 'Team Tree', icon: GitFork },
   // { id: 'commissions', label: 'Commissions', icon: Coins },
-  // { id: 'payouts', label: 'Payouts', icon: CreditCard },
-
+  { id: 'payouts', label: 'Payouts', icon: CreditCard },
+  { id: 'wallet', label: 'Wallet', icon: Wallet },
+  // { id: 'epins', label: 'E-Pins', icon: KeyRound },
+  { id: 'transactions', label: 'Transactions', icon: ArrowLeftRight },
   // { id: 'ranks', label: 'Ranks & Rewards', icon: Award },
   { id: 'tickets', label: 'Support Tickets', icon: LifeBuoy },
+  { id: 'settings', label: 'Settings', icon: Settings },
 ]
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -126,25 +137,41 @@ export const Sidebar: React.FC<SidebarProps> = ({
           return (
             <div key={item.id}>
               <button
-                onClick={() => toggleGroup(item.id)}
+                onClick={() => {
+                  if (!isOpen && item.children && item.children.length > 0) {
+                    handleNavClick(item.children[0].id)
+                    return
+                  }
+                  toggleGroup(item.id)
+                }}
+                title={!isOpen ? item.label : undefined}
                 aria-expanded={isOpenGroup}
-                className={`group flex w-full items-center gap-3 px-3 py-[7px] text-left cursor-pointer ${isActive ? 'sidebar-nav-item text-white font-semibold' : 'sidebar-nav-item'
+                className={`group flex w-full items-center py-[7px] cursor-pointer ${isOpen ? 'gap-3 px-3 text-left' : 'justify-center px-0 py-2.5'
+                  } ${isActive
+                    ? !isOpen
+                      ? 'sidebar-nav-item-active'
+                      : 'sidebar-nav-item text-white font-semibold'
+                    : 'sidebar-nav-item'
                   }`}
               >
                 <Icon size={16} strokeWidth={1.75} className="nav-icon shrink-0" />
-                <span className="flex-1 truncate">{item.label}</span>
-                {item.badge && (
-                  <span className="sidebar-nav-badge">{item.badge}</span>
+                {isOpen && (
+                  <>
+                    <span className="flex-1 truncate">{item.label}</span>
+                    {item.badge && (
+                      <span className="sidebar-nav-badge">{item.badge}</span>
+                    )}
+                    <ChevronDown
+                      size={14}
+                      strokeWidth={1.75}
+                      className={`text-white/60 transition-transform duration-200 ${isOpenGroup ? 'rotate-180' : ''
+                        }`}
+                    />
+                  </>
                 )}
-                <ChevronDown
-                  size={14}
-                  strokeWidth={1.75}
-                  className={`text-white/60 transition-transform duration-200 ${isOpenGroup ? 'rotate-180' : ''
-                    }`}
-                />
               </button>
 
-              {isOpenGroup && (
+              {isOpen && isOpenGroup && (
                 <div className="ml-[22px] mt-0.5 space-y-0.5 border-l border-white/15 pl-3">
                   {item.children.map((child) => {
                     const isChildActive = activeTab === child.id
@@ -152,7 +179,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       <button
                         key={child.id}
                         onClick={() => handleNavClick(child.id)}
-                        className={`block w-full text-left rounded-md px-3 py-[6px] text-xs font-medium transition-colors duration-150 cursor-pointer ${isChildActive
+                        className={`block w-full text-left rounded-md px-3 py-[6px] text-[13px] font-medium transition-colors duration-150 cursor-pointer ${isChildActive
                           ? 'bg-sidebar-nav-active text-white font-semibold shadow-xs'
                           : 'text-white/80 hover:bg-white/10 hover:text-white'
                           }`}
@@ -171,19 +198,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <button
             key={item.id}
             onClick={() => handleNavClick(item.id)}
-            className={`group flex w-full items-center gap-3 px-3 py-[7px] text-left cursor-pointer ${isActive ? 'sidebar-nav-item-active' : 'sidebar-nav-item'
-              }`}
+            title={!isOpen ? item.label : undefined}
+            className={`group flex w-full items-center py-[7px] cursor-pointer ${isOpen ? 'gap-3 px-3 text-left' : 'justify-center px-0 py-2.5'
+              } ${isActive ? 'sidebar-nav-item-active' : 'sidebar-nav-item'}`}
           >
             <Icon size={16} strokeWidth={1.75} className="nav-icon shrink-0" />
-            <span className="flex-1 truncate">{item.label}</span>
-            {item.badge && (
-              <span
-                className={
-                  isActive ? 'sidebar-nav-badge-active' : 'sidebar-nav-badge'
-                }
-              >
-                {item.badge}
-              </span>
+            {isOpen && (
+              <>
+                <span className="flex-1 truncate">{item.label}</span>
+                {item.badge && (
+                  <span
+                    className={
+                      isActive ? 'sidebar-nav-badge-active' : 'sidebar-nav-badge'
+                    }
+                  >
+                    {item.badge}
+                  </span>
+                )}
+              </>
             )}
           </button>
         )
@@ -203,52 +235,58 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       <aside
         className={`fixed top-0 bottom-0 left-0 z-50 flex flex-col sidebar-shell transition-all duration-300 ease-in-out lg:static lg:h-screen lg:shrink-0 ${isOpen
-          ? 'w-58 translate-x-0'
-          : '-translate-x-full lg:w-0 lg:overflow-hidden lg:border-none'
+          ? 'w-64 translate-x-0'
+          : '-translate-x-full lg:translate-x-0 lg:w-[72px]'
           }`}
       >
         {/* Brand Header */}
-        <div className="flex h-[68px] items-center justify-between px-4 border-b border-sidebar-border shrink-0">
+        <div
+          className={`flex h-[68px] items-center border-b border-sidebar-border shrink-0 ${isOpen ? 'justify-between px-4' : 'justify-center px-2'
+            }`}
+        >
           <div className="flex items-center gap-2.5 min-w-0">
             <img
               src="/sukhibhava-emblem-clean.png"
               alt="Sukhibhava Agro Projects"
-              className="h-9 w-9 rounded-lg  object-contain shrink-0"
+              className="h-9 w-9 rounded-lg object-contain shrink-0"
             />
-            <div className="min-w-0">
-              <div className="text-sm font-semibold tracking-tight text-white truncate leading-snug">
-                Sukhibhava Agro
+            {isOpen && (
+              <div className="min-w-0">
+                <div className="text-sm font-semibold tracking-tight text-white truncate leading-snug">
+                  Sukhibhava Agro
+                </div>
+                <div className="text-2xs font-medium text-white/65 truncate leading-snug">
+                  Admin Portal
+                </div>
               </div>
-              <div className="text-2xs font-medium text-white/65 truncate leading-snug">
-                Admin Portal
-              </div>
-            </div>
+            )}
           </div>
 
-          {/* Close Sidebar Button */}
-          <button
-            onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center sidebar-icon-btn cursor-pointer shrink-0"
-            aria-label="Close Sidebar"
-            title="Close Sidebar"
-          >
-            <X size={17} strokeWidth={1.75} />
-          </button>
+          {isOpen && (
+            <button
+              onClick={onClose}
+              className="flex h-8 w-8 items-center justify-center sidebar-icon-btn cursor-pointer shrink-0"
+              aria-label="Close Sidebar"
+              title="Close Sidebar"
+            >
+              <X size={17} strokeWidth={1.75} />
+            </button>
+          )}
         </div>
 
         {/* Navigation list */}
-        <div className="flex-1 overflow-y-auto px-3 py-4 custom-scrollbar">
-          <div className="sidebar-section-label">Menu</div>
+        <div className={`flex-1 overflow-y-auto py-4 custom-scrollbar ${isOpen ? 'px-3' : 'px-2'}`}>
+          {isOpen && <div className="sidebar-section-label">Menu</div>}
           {renderNavItems(MAIN_NAVIGATION)}
-
-          {/* <div className="mt-6 sidebar-section-label">System</div>
-          {renderNavItems(SECONDARY_NAVIGATION)} */}
         </div>
 
         {/* Footer Profile Option */}
         <div className="relative shrink-0" ref={profileMenuRef}>
           {isProfileMenuOpen && (
-            <div className="absolute bottom-full left-2.5 right-2.5 mb-2 rounded-xl border border-border bg-surface p-1.5 shadow-xl z-50 animate-fade-up">
+            <div
+              className={`absolute bottom-full mb-2 rounded-xl border border-border bg-surface p-1.5 shadow-xl z-50 animate-fade-up ${isOpen ? 'left-2.5 right-2.5' : 'left-2 w-56'
+                }`}
+            >
               {/* User Summary */}
               <div className="flex items-center gap-2.5 px-3 py-2.5 border-b border-border-subtle mb-1">
                 <Avatar name="Sanjay Rao" size="sm" status="online" />
@@ -293,33 +331,36 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
           )}
 
-          <div className="border-t border-white/10 p-3">
+          <div className={`border-t border-white/10 ${isOpen ? 'p-3' : 'p-2.5'}`}>
             <button
               onClick={() => setIsProfileMenuOpen((prev) => !prev)}
-              className="w-full flex items-center justify-between gap-2.5 rounded-xl sidebar-profile-card px-3 py-2.5 cursor-pointer group text-left"
+              title={!isOpen ? 'Dr. Sanjay Rao' : undefined}
+              className={`w-full flex items-center rounded-xl sidebar-profile-card cursor-pointer group text-left ${isOpen ? 'justify-between gap-2.5 px-3 py-2.5' : 'justify-center p-2'
+                }`}
               aria-label="User Profile Menu"
               aria-expanded={isProfileMenuOpen}
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="rounded-full ring-2 ring-white/30 shrink-0">
-                  <Avatar name="Sanjay Rao" size="md" status="online" />
+                  <Avatar name="Sanjay Rao" size={isOpen ? 'md' : 'sm'} status="online" />
                 </div>
-                <div className="min-w-0">
-                  <div className="text-[13px] font-semibold text-white leading-snug truncate">
-                    Dr. Sanjay Rao
+                {isOpen && (
+                  <div className="min-w-0">
+                    <div className="text-[13px] font-semibold text-white leading-snug truncate">
+                      Dr. Sanjay Rao
+                    </div>
                   </div>
-                  {/* <span className="mt-0.5 inline-flex items-center rounded-md bg-white/15 px-1.5 py-0.5 text-[10px] font-medium text-white/95 leading-none truncate">
-                    Crown Ambassador
-                  </span> */}
+                )}
+              </div>
+              {isOpen && (
+                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white/15 text-white/90 group-hover:bg-white/25 transition-colors">
+                  <ChevronUp
+                    size={14}
+                    strokeWidth={2}
+                    className={`transition-transform duration-200 ${isProfileMenuOpen ? 'rotate-180' : ''}`}
+                  />
                 </div>
-              </div>
-              <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white/15 text-white/90 group-hover:bg-white/25 transition-colors">
-                <ChevronUp
-                  size={14}
-                  strokeWidth={2}
-                  className={`transition-transform duration-200 ${isProfileMenuOpen ? 'rotate-180' : ''}`}
-                />
-              </div>
+              )}
             </button>
           </div>
         </div>

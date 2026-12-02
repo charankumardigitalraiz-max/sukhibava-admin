@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, useMemo } from 'react'
 import {
   Menu,
   Bell,
@@ -10,15 +10,18 @@ import {
   UserPlus,
   ShoppingBag,
   LifeBuoy,
+  Search,
+  Users,
 } from 'lucide-react'
 import { Avatar } from '../common/Avatar'
+import { agentsList, networkMembersList, productOrdersList } from '../../data/mockData'
 
 interface NotificationItem {
   id: string
   title: string
   message: string
   time: string
-  type: 'partner' | 'order' | 'ticket'
+  type: 'agent' | 'order' | 'ticket'
   tab: string
   unread: boolean
 }
@@ -26,10 +29,10 @@ interface NotificationItem {
 const initialNotifications: NotificationItem[] = [
   {
     id: 'notif-1',
-    title: 'New Partner Request',
+    title: 'New Agent Request',
     message: 'Vikram Seth submitted onboarding form via invite link.',
     time: '5 mins ago',
-    type: 'partner',
+    type: 'agent',
     tab: 'members-agents',
     unread: true,
   },
@@ -54,6 +57,7 @@ const initialNotifications: NotificationItem[] = [
 ]
 
 interface HeaderProps {
+  isSidebarOpen?: boolean
   onToggleSidebar: () => void
   onNewAppointment?: () => void
   onNavigate?: (tab: string) => void
@@ -62,6 +66,7 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({
+  isSidebarOpen = false,
   onToggleSidebar,
   onNavigate,
   onLogout,
@@ -70,11 +75,81 @@ export const Header: React.FC<HeaderProps> = ({
   const [currentDate, setCurrentDate] = useState<Date>(() => new Date())
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false)
   const [isNotificationsOpen, setIsNotificationsOpen] = useState<boolean>(false)
+  const [searchQuery, setSearchQuery] = useState<string>('')
+  const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false)
   const [notifications, setNotifications] = useState<NotificationItem[]>(initialNotifications)
   const menuRef = useRef<HTMLDivElement>(null)
   const notifRef = useRef<HTMLDivElement>(null)
+  const searchRef = useRef<HTMLDivElement>(null)
 
   const unreadCount = notifications.filter((n) => n.unread).length
+
+  const searchResults = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    if (!q) return []
+
+    const pageItems = [
+      { id: 'page-dashboard', label: 'Dashboard', sub: 'Overview & metrics', tab: 'dashboard', group: 'Page' },
+      { id: 'page-users', label: 'Users', sub: 'Network members', tab: 'members-users', group: 'Page' },
+      { id: 'page-agents', label: 'Agents', sub: 'Approved agents & requests', tab: 'members-agents', group: 'Page' },
+      { id: 'page-add-agent', label: 'Add Agent', sub: 'Onboard new agent', tab: 'members-add-agent', group: 'Page' },
+      { id: 'page-orders', label: 'Orders', sub: 'Product orders', tab: 'orders', group: 'Page' },
+      { id: 'page-products', label: 'Products', sub: 'Catalog', tab: 'products', group: 'Page' },
+      { id: 'page-categories', label: 'Categories', sub: 'Product categories', tab: 'product-categories', group: 'Page' },
+      { id: 'page-tree', label: 'Team Tree', sub: 'Genealogy view', tab: 'genealogy', group: 'Page' },
+      { id: 'page-tickets', label: 'Support Tickets', sub: 'Inquiries', tab: 'tickets', group: 'Page' },
+    ].filter((p) => p.label.toLowerCase().includes(q) || p.sub.toLowerCase().includes(q))
+
+    const agentItems = agentsList
+      .filter(
+        (a) =>
+          a.name.toLowerCase().includes(q) ||
+          a.agentId.toLowerCase().includes(q) ||
+          a.userId.toLowerCase().includes(q)
+      )
+      .slice(0, 3)
+      .map((a) => ({
+        id: `agent-${a.id}`,
+        label: a.name,
+        sub: `${a.agentId} · ${a.designation}`,
+        tab: 'members-agents',
+        group: 'Agent',
+      }))
+
+    const userItems = networkMembersList
+      .filter(
+        (u) =>
+          u.name.toLowerCase().includes(q) ||
+          u.id.toLowerCase().includes(q) ||
+          (u.phone || '').toLowerCase().includes(q)
+      )
+      .slice(0, 3)
+      .map((u) => ({
+        id: `user-${u.id}`,
+        label: u.name,
+        sub: `${u.id} · ${u.rank}`,
+        tab: 'members-users',
+        group: 'User',
+      }))
+
+    const orderItems = productOrdersList
+      .filter(
+        (o) =>
+          o.id.toLowerCase().includes(q) ||
+          o.productName.toLowerCase().includes(q) ||
+          o.orderedForName.toLowerCase().includes(q)
+      )
+      .slice(0, 3)
+      .map((o) => ({
+        id: `order-${o.id}`,
+        label: `${o.id} — ${o.productName}`,
+        sub: `${o.orderedForName} · ₹${o.amount.toLocaleString('en-IN')}`,
+        tab: 'orders',
+        group: 'Order',
+      }))
+
+    return [...pageItems, ...agentItems, ...userItems, ...orderItems].slice(0, 8)
+  }, [searchQuery])
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -91,11 +166,15 @@ export const Header: React.FC<HeaderProps> = ({
       if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
         setIsNotificationsOpen(false)
       }
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
+        setIsSearchOpen(false)
+      }
     }
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setIsMenuOpen(false)
         setIsNotificationsOpen(false)
+        setIsSearchOpen(false)
       }
     }
 
@@ -144,12 +223,12 @@ export const Header: React.FC<HeaderProps> = ({
     <header className="sticky top-0 z-30 flex h-[68px] w-full shrink-0 items-center justify-between border-b border-border bg-surface/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
       {/* Left: Sidebar Toggle & Live Clock */}
       <div className="flex items-center gap-3">
-        {!isProfileView && (
+        {!isProfileView && !isSidebarOpen && (
           <button
             onClick={onToggleSidebar}
             className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface-soft hover:text-heading transition-colors cursor-pointer"
-            aria-label="Toggle Sidebar"
-            title="Toggle Sidebar"
+            aria-label="Open Sidebar"
+            title="Open Sidebar"
           >
             <Menu size={19} strokeWidth={1.75} />
           </button>
@@ -166,8 +245,83 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Right: Notifications & Profile */}
-      <div className="flex items-center gap-3">
+      {/* Right: Search, Add Agent, Notifications & Profile */}
+      <div className="flex items-center gap-2.5 sm:gap-3">
+        {/* Quick Search */}
+        <div className="relative hidden md:block w-60 lg:w-72" ref={searchRef}>
+          <Search
+            size={15}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+          />
+          <input
+            type="text"
+            value={searchQuery}
+            onFocus={() => setIsSearchOpen(true)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value)
+              setIsSearchOpen(true)
+            }}
+            placeholder="Search users, agents, orders..."
+            aria-label="Global search"
+            className="input-field pl-9 pr-3"
+          />
+
+          {isSearchOpen && searchQuery.trim().length > 0 && (
+            <div className="absolute right-0 mt-2 w-80 sm:w-96 origin-top-right rounded-xl border border-border bg-surface shadow-modal z-50 animate-fade-up overflow-hidden">
+              {searchResults.length === 0 ? (
+                <div className="px-4 py-6 text-center text-xs text-muted">
+                  No results for &ldquo;{searchQuery}&rdquo;
+                </div>
+              ) : (
+                <div className="divide-y divide-border-subtle max-h-80 overflow-y-auto">
+                  {searchResults.map((res) => (
+                    <button
+                      key={res.id}
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery('')
+                        setIsSearchOpen(false)
+                        if (onNavigate) onNavigate(res.tab)
+                      }}
+                      className="w-full flex items-center justify-between gap-3 px-4 py-2.5 text-left hover:bg-surface-soft transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary">
+                          {res.group === 'Order' ? (
+                            <ShoppingBag size={13} />
+                          ) : res.group === 'Agent' ? (
+                            <UserPlus size={13} />
+                          ) : (
+                            <Users size={13} />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-xs font-medium text-heading truncate">{res.label}</div>
+                          <div className="text-[11px] text-muted truncate">{res.sub}</div>
+                        </div>
+                      </div>
+                      <span className="shrink-0 rounded-md border border-border bg-surface-soft px-1.5 py-0.5 text-[10px] font-medium text-muted">
+                        {res.group}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Add Agent Button */}
+        <button
+          type="button"
+          onClick={() => onNavigate?.('members-add-agent')}
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-medium text-white shadow-xs hover:bg-primary-700 transition-colors cursor-pointer shrink-0"
+          title="Add Agent"
+        >
+          <UserPlus size={14} strokeWidth={2} />
+          <span className="hidden sm:inline">Add Agent</span>
+        </button>
+
         {/* Notifications */}
         <div className="relative" ref={notifRef}>
           <button
@@ -176,11 +330,10 @@ export const Header: React.FC<HeaderProps> = ({
               setIsNotificationsOpen((prev) => !prev)
               setIsMenuOpen(false)
             }}
-            className={`relative flex h-9 w-9 items-center justify-center rounded-lg border transition-colors cursor-pointer ${
-              isNotificationsOpen
-                ? 'border-primary/40 bg-primary-50 text-primary'
-                : 'border-border bg-surface text-muted hover:bg-surface-soft hover:text-heading'
-            }`}
+            className={`relative flex h-9 w-9 items-center justify-center rounded-lg border transition-colors cursor-pointer ${isNotificationsOpen
+              ? 'border-primary/40 bg-primary-50 text-primary'
+              : 'border-border bg-surface text-muted hover:bg-surface-soft hover:text-heading'
+              }`}
             aria-label="Notifications"
             aria-expanded={isNotificationsOpen}
           >
@@ -223,7 +376,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <div className="divide-y divide-border-subtle max-h-80 overflow-y-auto">
                   {notifications.map((item) => {
                     const iconConfig =
-                      item.type === 'partner'
+                      item.type === 'agent'
                         ? { Icon: UserPlus, style: 'bg-primary-50 text-primary-700 border-primary-200' }
                         : item.type === 'order'
                           ? { Icon: ShoppingBag, style: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
@@ -235,9 +388,8 @@ export const Header: React.FC<HeaderProps> = ({
                         key={item.id}
                         type="button"
                         onClick={() => handleNotificationClick(item)}
-                        className={`w-full flex items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-soft cursor-pointer ${
-                          item.unread ? 'bg-primary-50/30' : ''
-                        }`}
+                        className={`w-full flex items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-soft cursor-pointer ${item.unread ? 'bg-primary-50/30' : ''
+                          }`}
                       >
                         <div
                           className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${iconConfig.style}`}
@@ -289,9 +441,8 @@ export const Header: React.FC<HeaderProps> = ({
             <ChevronDown
               size={14}
               strokeWidth={1.75}
-              className={`text-subtle hidden sm:block transition-transform duration-200 ${
-                isMenuOpen ? 'rotate-180 text-primary' : 'group-hover:text-heading'
-              }`}
+              className={`text-subtle hidden sm:block transition-transform duration-200 ${isMenuOpen ? 'rotate-180 text-primary' : 'group-hover:text-heading'
+                }`}
             />
           </button>
 

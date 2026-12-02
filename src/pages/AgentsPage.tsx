@@ -12,15 +12,15 @@ import {
   XCircle,
   KeyRound,
 } from 'lucide-react'
-import { networkMembersList, agentsPartnersList, partnerInviteRequestsList } from '../data/mockData'
-import type { AgentPartner, PartnerInviteRequest } from '../types/dashboard'
+import { networkMembersList, agentsList, agentInviteRequestsList } from '../data/mockData'
+import type { Agent, AgentInviteRequest } from '../types/dashboard'
 import { DataTable, type Column } from '../components/common/DataTable'
 import { Button } from '../components/common/Button'
 import { Avatar } from '../components/common/Avatar'
 import { StatCardGrid, type StatItem } from '../components/common/StatCard'
 import { ConfirmDeleteModal } from '../components/common/ConfirmDeleteModal'
 import { TableActions } from '../components/common/TableActions'
-import { PartnerDetailsPage } from './PartnerDetailsPage'
+import { AgentDetailsPage } from './AgentDetailsPage'
 
 interface AgentsPageProps {
   initialAgentId?: string | null
@@ -31,16 +31,16 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
   initialAgentId,
   onClearInitialAgent,
 }) => {
-  const [agents, setAgents] = useState<AgentPartner[]>(agentsPartnersList)
-  const [requests, setRequests] = useState<PartnerInviteRequest[]>(partnerInviteRequestsList)
+  const [agents, setAgents] = useState<Agent[]>(agentsList)
+  const [requests, setRequests] = useState<AgentInviteRequest[]>(agentInviteRequestsList)
   const [agentView, setAgentView] = useState<'approved' | 'requests'>('approved')
 
-  const [selectedAgent, setSelectedAgent] = useState<AgentPartner | null>(() =>
+  const [selectedAgent, setSelectedAgent] = useState<Agent | null>(() =>
     initialAgentId
-      ? agentsPartnersList.find((a) => a.agentId === initialAgentId) ?? null
+      ? agentsList.find((a) => a.agentId === initialAgentId) ?? null
       : null
   )
-  const [editingPartner, setEditingPartner] = useState<AgentPartner | null>(null)
+  const [editingAgent, setEditingAgent] = useState<Agent | null>(null)
   const [editForm, setEditForm] = useState({
     name: '',
     phone: '',
@@ -55,11 +55,11 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
     upiId: '',
     panNumber: '',
   })
-  const [agentToDelete, setAgentToDelete] = useState<AgentPartner | null>(null)
+  const [agentToDelete, setAgentToDelete] = useState<Agent | null>(null)
   const [isAddAgentOpen, setIsAddAgentOpen] = useState(false)
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false)
-  const [generatedInvite, setGeneratedInvite] = useState<PartnerInviteRequest | null>(null)
-  const [requestToApprove, setRequestToApprove] = useState<PartnerInviteRequest | null>(null)
+  const [generatedInvite, setGeneratedInvite] = useState<AgentInviteRequest | null>(null)
+  const [requestToApprove, setRequestToApprove] = useState<AgentInviteRequest | null>(null)
   const [approvalDesignation, setApprovalDesignation] = useState<'SO' | 'AO' | 'DO'>('SO')
   const [approvedCredentials, setApprovedCredentials] = useState<{
     name: string
@@ -74,7 +74,7 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
   const [inviteUserId, setInviteUserId] = useState('SB260107')
   const [inviteDesignation, setInviteDesignation] = useState<'SO' | 'AO' | 'DO'>('SO')
 
-  const [previewInvite, setPreviewInvite] = useState<PartnerInviteRequest | null>(null)
+  const [previewInvite, setPreviewInvite] = useState<AgentInviteRequest | null>(null)
   const [formSponsorId, setFormSponsorId] = useState('')
   const [formApplicantName, setFormApplicantName] = useState('')
   const [formApplicantPhone, setFormApplicantPhone] = useState('')
@@ -82,14 +82,14 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
   const kpiStats: StatItem[] = [
     {
       id: 'total_agents',
-      title: 'Total Partners',
+      title: 'Total Agents',
       value: agents.length.toLocaleString(),
       icon: Briefcase,
       color: 'primary',
     },
     {
       id: 'active_agents',
-      title: 'Active Partners',
+      title: 'Active Agents',
       value: agents.filter((a) => a.status === 'Active').length.toLocaleString(),
       icon: UserCheck,
       color: 'emerald',
@@ -118,35 +118,35 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
     setTimeout(() => setCopiedKey(null), 1800)
   }
 
-  const openEditPartnerModal = (partner: AgentPartner) => {
-    setEditingPartner(partner)
+  const openEditAgentModal = (agent: Agent) => {
+    setEditingAgent(agent)
     setEditForm({
-      name: partner.name,
-      phone: partner.phone,
-      email: partner.email || '',
-      address: partner.address || '',
-      designation: (partner.designation as 'SO' | 'AO' | 'DO') || 'SO',
-      status: partner.status,
-      bankName: partner.bankName || '',
-      accountHolder: partner.accountHolder || partner.name,
-      accountNumber: partner.accountNumber || '',
-      ifscCode: partner.ifscCode || '',
-      upiId: partner.upiId || '',
-      panNumber: partner.panNumber || '',
+      name: agent.name,
+      phone: agent.phone,
+      email: agent.email || '',
+      address: agent.address || '',
+      designation: (agent.designation as 'SO' | 'AO' | 'DO') || 'SO',
+      status: agent.status,
+      bankName: agent.bankName || '',
+      accountHolder: agent.accountHolder || agent.name,
+      accountNumber: agent.accountNumber || '',
+      ifscCode: agent.ifscCode || '',
+      upiId: agent.upiId || '',
+      panNumber: agent.panNumber || '',
     })
   }
 
-  const handleSaveEditedPartner = (e: React.FormEvent) => {
+  const handleSaveEditedAgent = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!editingPartner || !editForm.name.trim()) return
+    if (!editingAgent || !editForm.name.trim()) return
     const commissionMap = {
       SO: { direct: 5, referral: 2 },
       AO: { direct: 6, referral: 2.5 },
       DO: { direct: 8, referral: 3 },
     }
     const rates = commissionMap[editForm.designation]
-    const updated: AgentPartner = {
-      ...editingPartner,
+    const updated: Agent = {
+      ...editingAgent,
       name: editForm.name.trim(),
       phone: editForm.phone.trim(),
       email: editForm.email.trim(),
@@ -166,7 +166,7 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
     if (selectedAgent?.id === updated.id) {
       setSelectedAgent(updated)
     }
-    setEditingPartner(null)
+    setEditingAgent(null)
   }
 
   const handleBecomeAgent = (e: React.FormEvent) => {
@@ -179,11 +179,11 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
       DO: { direct: 8, referral: 3 },
     }
     const rates = commissionMap[agentDesignation]
-    const created: AgentPartner = {
+    const created: Agent = {
       id: `AG-${Date.now()}`,
       agentId: `AG260${207 + agents.length}`,
       userId: matched ? matched.id : agentUserId.trim().toUpperCase(),
-      name: matched ? matched.name : 'New Partner',
+      name: matched ? matched.name : 'New Agent',
       designation: agentDesignation,
       directCommission: rates.direct,
       referralCommission: rates.referral,
@@ -212,10 +212,10 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
     e.preventDefault()
     const targetUser = networkMembersList.find((u) => u.id === inviteUserId) || networkMembersList[0]
     const randomToken = `SB-INV-${Math.random().toString(36).substring(2, 7).toUpperCase()}`
-    const created: PartnerInviteRequest = {
+    const created: AgentInviteRequest = {
       id: `REQ-${304 + requests.length}`,
       token: randomToken,
-      inviteUrl: `https://sukhibhava.app/partner-apply?token=${randomToken}`,
+      inviteUrl: `https://sukhibhava.app/agent-apply?token=${randomToken}`,
       userId: targetUser.id,
       name: targetUser.name,
       phone: targetUser.phone || '+91 98480 00000',
@@ -230,12 +230,12 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
     setGeneratedInvite(created)
   }
 
-  const openApproveModal = (req: PartnerInviteRequest) => {
+  const openApproveModal = (req: AgentInviteRequest) => {
     setApprovalDesignation(req.designation || 'SO')
     setRequestToApprove(req)
   }
 
-  const handleApproveRequest = (req: PartnerInviteRequest, assignedDesignation: 'SO' | 'AO' | 'DO') => {
+  const handleApproveRequest = (req: AgentInviteRequest, assignedDesignation: 'SO' | 'AO' | 'DO') => {
     const newAgentId = `AG260${207 + agents.length}`
     const tempPassword = `SB@${Math.floor(1000 + Math.random() * 9000)}`
     const commissionMap = {
@@ -244,7 +244,7 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
       DO: { direct: 8, referral: 3 },
     }
     const rates = commissionMap[assignedDesignation]
-    const newAgent: AgentPartner = {
+    const newAgent: Agent = {
       id: `AG-${Date.now()}`,
       agentId: newAgentId,
       userId: req.userId,
@@ -289,7 +289,7 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
     )
   }
 
-  const openPreviewInviteForm = (req: PartnerInviteRequest) => {
+  const openPreviewInviteForm = (req: AgentInviteRequest) => {
     setPreviewInvite(req)
     setFormApplicantName(req.name)
     setFormApplicantPhone(req.phone)
@@ -321,10 +321,10 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
     setPreviewInvite(null)
   }
 
-  const agentColumns: Column<AgentPartner>[] = [
+  const agentColumns: Column<Agent>[] = [
     {
       key: 'agentId',
-      header: 'Partner ID',
+      header: 'Agent ID',
       sortable: true,
       render: (item) => (
         <span className="font-mono text-xs font-semibold text-primary-700">{item.agentId}</span>
@@ -345,7 +345,7 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
     },
     {
       key: 'name',
-      header: 'Partner Name',
+      header: 'Agent Name',
       sortable: true,
       render: (item) => (
         <div className="flex items-center gap-2.5">
@@ -399,29 +399,29 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
       render: (item) => (
         <TableActions
           onView={() => setSelectedAgent(item)}
-          onEdit={() => openEditPartnerModal(item)}
+          onEdit={() => openEditAgentModal(item)}
           onDelete={() => setAgentToDelete(item)}
-          viewTitle="View Partner"
-          editTitle="Edit Partner"
-          deleteTitle="Remove Partner"
+          viewTitle="View Agent"
+          editTitle="Edit Agent"
+          deleteTitle="Remove Agent"
         />
       ),
     },
   ]
 
-  const editPartnerModal = editingPartner && (
+  const editAgentModal = editingAgent && (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-xs p-4">
       <form
-        onSubmit={handleSaveEditedPartner}
+        onSubmit={handleSaveEditedAgent}
         className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-surface p-5 shadow-modal animate-fade-up"
       >
         <div className="flex items-center justify-between border-b border-border-subtle pb-3">
           <h3 className="text-base font-semibold text-heading">
-            Edit Partner · {editingPartner.agentId}
+            Edit Agent · {editingAgent.agentId}
           </h3>
           <button
             type="button"
-            onClick={() => setEditingPartner(null)}
+            onClick={() => setEditingAgent(null)}
             className="rounded-md p-1 text-muted hover:bg-surface-soft cursor-pointer"
           >
             <X size={16} />
@@ -545,7 +545,7 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
           </div>
         </div>
         <div className="flex justify-end gap-2 border-t border-border-subtle pt-3">
-          <Button type="button" size="sm" variant="ghost" onClick={() => setEditingPartner(null)}>
+          <Button type="button" size="sm" variant="ghost" onClick={() => setEditingAgent(null)}>
             Cancel
           </Button>
           <Button type="submit" size="sm" variant="primary">
@@ -559,24 +559,24 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
   if (selectedAgent) {
     return (
       <>
-        <PartnerDetailsPage
-          partner={selectedAgent}
+        <AgentDetailsPage
+          agent={selectedAgent}
           onBack={() => {
             setSelectedAgent(null)
             onClearInitialAgent?.()
           }}
-          onEdit={(partner) => openEditPartnerModal(partner)}
-          onRemove={(partner) => setAgentToDelete(partner)}
+          onEdit={(agent) => openEditAgentModal(agent)}
+          onRemove={(agent) => setAgentToDelete(agent)}
         />
         <ConfirmDeleteModal
           isOpen={Boolean(agentToDelete)}
-          title="Remove Partner"
-          message={`Are you sure you want to remove ${agentToDelete?.name} (${agentToDelete?.agentId}) from Partners?`}
+          title="Remove Agent"
+          message={`Are you sure you want to remove ${agentToDelete?.name} (${agentToDelete?.agentId}) from Agents?`}
           confirmLabel="Remove"
           onConfirm={confirmRemoveAgent}
           onCancel={() => setAgentToDelete(null)}
         />
-        {editPartnerModal}
+        {editAgentModal}
       </>
     )
   }
@@ -586,10 +586,10 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between animate-fade-up">
         <div>
           <h1 className="text-lg font-semibold tracking-tight text-heading">
-            Partners
+            Agents
           </h1>
           <p className="text-xs text-muted mt-0.5">
-            Manage approved partners, single-use invite links, and onboarding approvals
+            Manage approved agents, single-use invite links, and onboarding approvals
           </p>
         </div>
 
@@ -605,14 +605,6 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
           >
             Generate Invite Link
           </Button>
-          {/* <Button
-            size="sm"
-            variant="primary"
-            icon={<UserPlus size={14} />}
-            onClick={() => setIsAddAgentOpen(true)}
-          >
-            Become a Partner
-          </Button> */}
         </div>
       </div>
 
@@ -626,15 +618,15 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
               type="button"
               onClick={() => setAgentView('approved')}
               className={`-mb-px inline-flex items-center gap-2 border-b-2 pb-2.5 text-xs transition-colors cursor-pointer ${agentView === 'approved'
-                  ? 'border-primary text-primary font-semibold'
-                  : 'border-transparent font-medium text-muted hover:text-heading'
+                ? 'border-primary text-primary font-semibold'
+                : 'border-transparent font-medium text-muted hover:text-heading'
                 }`}
             >
-              <span>Approved Partners</span>
+              <span>Approved Agents</span>
               <span
                 className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums ${agentView === 'approved'
-                    ? 'bg-primary-50 text-primary-700'
-                    : 'bg-surface-soft text-muted'
+                  ? 'bg-primary-50 text-primary-700'
+                  : 'bg-surface-soft text-muted'
                   }`}
               >
                 {agents.length}
@@ -644,11 +636,11 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
               type="button"
               onClick={() => setAgentView('requests')}
               className={`-mb-px inline-flex items-center gap-2 border-b-2 pb-2.5 text-xs transition-colors cursor-pointer ${agentView === 'requests'
-                  ? 'border-primary text-primary font-semibold'
-                  : 'border-transparent font-medium text-muted hover:text-heading'
+                ? 'border-primary text-primary font-semibold'
+                : 'border-transparent font-medium text-muted hover:text-heading'
                 }`}
             >
-              <span>Partner Requests</span>
+              <span>Agent Requests</span>
               <span className="rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-semibold text-white leading-none tabular-nums">
                 {pendingCount}
               </span>
@@ -661,10 +653,10 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
             data={agents}
             columns={agentColumns}
             keyExtractor={(item) => item.id}
-            searchPlaceholder="Search by Partner ID, User ID, name, or designation..."
+            searchPlaceholder="Search by Agent ID, User ID, name, or designation..."
             searchKeys={['agentId', 'userId', 'name', 'designation', 'phone']}
             // filterTabs={[
-            //   { label: 'All Partners', filterFn: () => true },
+            //   { label: 'All Agents', filterFn: () => true },
             //   { label: 'Active', filterFn: (item) => item.status === 'Active' },
             //   { label: 'Inactive', filterFn: (item) => item.status === 'Inactive' },
             // ]}
@@ -840,7 +832,7 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
             className="w-full max-w-md rounded-xl border border-border bg-surface p-5 shadow-modal animate-fade-up"
           >
             <div className="flex items-center justify-between border-b border-border-subtle pb-3">
-              <h3 className="text-base font-semibold text-heading">Become a Partner</h3>
+              <h3 className="text-base font-semibold text-heading">Become a Agent</h3>
               <button
                 type="button"
                 onClick={() => setIsAddAgentOpen(false)}
@@ -881,7 +873,7 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
                 Cancel
               </Button>
               <Button type="submit" size="sm" variant="primary">
-                Assign Partner
+                Assign Agent
               </Button>
             </div>
           </form>
@@ -894,7 +886,7 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
           <div className="w-full max-w-md rounded-xl border border-border bg-surface p-5 shadow-modal animate-fade-up">
             <div className="flex items-center justify-between border-b border-border-subtle pb-3">
               <h3 className="text-base font-semibold text-heading">
-                Generate Partner Invite Link
+                Generate Agent Invite Link
               </h3>
               <button
                 type="button"
@@ -991,7 +983,7 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
           >
             <div className="flex items-center justify-between border-b border-border-subtle pb-3">
               <h3 className="text-base font-semibold text-heading">
-                Approve Partner Request
+                Approve Agent Request
               </h3>
               <button
                 type="button"
@@ -1011,7 +1003,7 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
               </div>
               <div>
                 <label className="block text-muted mb-1 font-medium">
-                  Assign Partner Designation
+                  Assign Agent Designation
                 </label>
                 <select
                   value={approvalDesignation}
@@ -1037,7 +1029,7 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
         </div>
       )}
 
-      {/* Partner Credentials Generated Modal */}
+      {/* Agent Credentials Generated Modal */}
       {approvedCredentials && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-xs p-4">
           <div className="w-full max-w-md rounded-xl border border-border bg-surface p-5 shadow-modal animate-fade-up">
@@ -1046,7 +1038,7 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-white">
                   <KeyRound size={15} />
                 </div>
-                <h3 className="text-base font-semibold text-heading">Partner Credentials Ready</h3>
+                <h3 className="text-base font-semibold text-heading">Agent Credentials Ready</h3>
               </div>
               <button
                 type="button"
@@ -1064,7 +1056,7 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
               </p>
               <div className="rounded-lg border border-border bg-page p-3 space-y-2 font-mono">
                 <div className="flex justify-between">
-                  <span className="text-muted">Partner ID / Username:</span>
+                  <span className="text-muted">Agent ID / Username:</span>
                   <span className="font-bold text-heading">{approvedCredentials.username}</span>
                 </div>
                 <div className="flex justify-between">
@@ -1081,7 +1073,7 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
                 icon={copiedKey === 'creds' ? <Check size={14} /> : <Copy size={14} />}
                 onClick={() =>
                   copyText(
-                    `Sukhibhava Partner Login\nUsername: ${approvedCredentials.username}\nPassword: ${approvedCredentials.password}`,
+                    `Sukhibhava Agent Login\nUsername: ${approvedCredentials.username}\nPassword: ${approvedCredentials.password}`,
                     'creds'
                   )
                 }
@@ -1096,7 +1088,7 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
         </div>
       )}
 
-      {/* Partner Registration Form Preview */}
+      {/* Agent Registration Form Preview */}
       {previewInvite && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-xs p-4">
           <form
@@ -1105,7 +1097,7 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
           >
             <div className="flex items-center justify-between border-b border-border-subtle pb-3">
               <div>
-                <h3 className="text-base font-semibold text-heading">Partner Registration Form</h3>
+                <h3 className="text-base font-semibold text-heading">Agent Registration Form</h3>
                 <p className="text-[11px] font-mono text-muted">
                   Token: {previewInvite.token} (Single-Use)
                 </p>
@@ -1169,13 +1161,13 @@ export const AgentsPage: React.FC<AgentsPageProps> = ({
 
       <ConfirmDeleteModal
         isOpen={Boolean(agentToDelete)}
-        title="Remove Partner"
-        message={`Are you sure you want to remove ${agentToDelete?.name} (${agentToDelete?.agentId}) from Partners?`}
+        title="Remove Agent"
+        message={`Are you sure you want to remove ${agentToDelete?.name} (${agentToDelete?.agentId}) from Agents?`}
         confirmLabel="Remove"
         onConfirm={confirmRemoveAgent}
         onCancel={() => setAgentToDelete(null)}
       />
-      {editPartnerModal}
+      {editAgentModal}
     </div>
   )
 }

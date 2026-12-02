@@ -32,33 +32,33 @@ export const StatCard: React.FC<StatItem> = ({
 }) => {
   const colorMap = {
     primary: {
-      card: 'bg-primary-100 border-primary-300',
-      tintedIcon: 'bg-primary-200/70 text-primary-800 border border-primary-300',
+      card: 'bg-gradient-to-br from-primary-200 via-primary-100 to-primary-50 border-primary-300',
+      tintedIcon: 'bg-gradient-to-br from-primary-300/80 to-primary-200/90 text-primary-900 border border-primary-300 shadow-xs',
       icon: 'bg-primary-50 text-primary-700 border border-primary-200/70',
     },
     emerald: {
-      card: 'bg-emerald-100 border-emerald-300',
-      tintedIcon: 'bg-emerald-200/70 text-emerald-800 border border-emerald-300',
+      card: 'bg-gradient-to-br from-emerald-200 via-emerald-100 to-emerald-50 border-emerald-300',
+      tintedIcon: 'bg-gradient-to-br from-emerald-300/80 to-emerald-200/90 text-emerald-900 border border-emerald-300 shadow-xs',
       icon: 'bg-emerald-50 text-emerald-700 border border-emerald-200/70',
     },
     sky: {
-      card: 'bg-sky-100 border-sky-300',
-      tintedIcon: 'bg-sky-200/70 text-sky-800 border border-sky-300',
+      card: 'bg-gradient-to-br from-sky-200 via-sky-100 to-sky-50 border-sky-300',
+      tintedIcon: 'bg-gradient-to-br from-sky-300/80 to-sky-200/90 text-sky-900 border border-sky-300 shadow-xs',
       icon: 'bg-sky-50 text-sky-700 border border-sky-200/70',
     },
     amber: {
-      card: 'bg-secondary-100 border-secondary-300',
-      tintedIcon: 'bg-secondary-200/70 text-secondary-800 border border-secondary-300',
+      card: 'bg-gradient-to-br from-secondary-200 via-secondary-100 to-secondary-50 border-secondary-300',
+      tintedIcon: 'bg-gradient-to-br from-secondary-300/80 to-secondary-200/90 text-secondary-900 border border-secondary-300 shadow-xs',
       icon: 'bg-secondary-50 text-secondary-700 border border-secondary-200/70',
     },
     rose: {
-      card: 'bg-rose-100 border-rose-300',
-      tintedIcon: 'bg-rose-200/70 text-rose-800 border border-rose-300',
+      card: 'bg-gradient-to-br from-rose-200 via-rose-100 to-rose-50 border-rose-300',
+      tintedIcon: 'bg-gradient-to-br from-rose-300/80 to-rose-200/90 text-rose-900 border border-rose-300 shadow-xs',
       icon: 'bg-rose-50 text-rose-600 border border-rose-200/70',
     },
     purple: {
-      card: 'bg-purple-100 border-purple-300',
-      tintedIcon: 'bg-purple-200/70 text-purple-800 border border-purple-300',
+      card: 'bg-gradient-to-br from-purple-200 via-purple-100 to-purple-50 border-purple-300',
+      tintedIcon: 'bg-gradient-to-br from-purple-300/80 to-purple-200/90 text-purple-900 border border-purple-300 shadow-xs',
       icon: 'bg-purple-50 text-purple-700 border border-purple-200/70',
     },
   }
@@ -72,7 +72,7 @@ export const StatCard: React.FC<StatItem> = ({
       className={`relative flex flex-col justify-between rounded-md border p-5 shadow-card transition-all duration-150 hover:shadow-md ${cardSurface}`}
     >
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted truncate">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-muted truncate">
           {title}
         </p>
         {Icon && (
@@ -85,33 +85,29 @@ export const StatCard: React.FC<StatItem> = ({
       </div>
 
       <div className="mt-3">
-        <p className="text-[26px] font-medium tracking-tight text-heading tabular-nums leading-none">
-          {value}
-        </p>
-        {(subtitle || change) && (
-          <div className="mt-2 flex items-center justify-between gap-2 text-xs">
-            {subtitle && (
-              <span className="text-muted font-normal truncate">
-                {subtitle}
-              </span>
-            )}
-            {change && (
-              <span
-                className={`inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-2xs font-semibold border ${isPositive
-                  ? 'bg-primary-50 text-primary-700 border-primary-200'
-                  : 'bg-rose-50 text-rose-700 border-rose-100'
-                  }`}
-              >
-                {change.startsWith('+') ? (
-                  <TrendingUp size={11} strokeWidth={2} />
-                ) : change.startsWith('-') ? (
-                  <TrendingDown size={11} strokeWidth={2} />
-                ) : null}
-                <span>{change}</span>
-              </span>
-            )}
+        <div className="flex items-baseline justify-between gap-2">
+          <p className="text-[26px] font-medium tracking-tight text-heading tabular-nums leading-none">
+            {value}
+          </p>
+          {change && (
+            <span
+              className={`inline-flex shrink-0 items-center gap-1 text-2xs font-semibold ${isPositive ? 'text-primary-700' : 'text-rose-600'
+                }`}
+            >
+              {change.startsWith('+') ? (
+                <TrendingUp size={11} strokeWidth={2} />
+              ) : change.startsWith('-') ? (
+                <TrendingDown size={11} strokeWidth={2} />
+              ) : null}
+              <span>{change}</span>
+            </span>
+          )}
+        </div>
+        {/* {subtitle && (
+          <div className="mt-2 text-xs text-muted font-normal truncate">
+            {subtitle}
           </div>
-        )}
+        )} */}
       </div>
     </div>
   )

@@ -85,10 +85,10 @@ export const TicketsPage: React.FC = () => {
       header: 'Status',
       render: (item) => (
         <span
-          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
+          className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
             item.status === 'Open'
-              ? 'bg-secondary-50 text-secondary-700 border-secondary-200'
-              : 'bg-primary-50 text-primary-700 border-primary-200'
+              ? 'bg-amber-50 text-amber-700 border-amber-200'
+              : 'bg-emerald-50 text-emerald-700 border-emerald-200'
           }`}
         >
           {item.status}
@@ -121,7 +121,7 @@ export const TicketsPage: React.FC = () => {
           Support Tickets
         </h1>
         <p className="text-xs text-muted mt-0.5">
-          Track and resolve member and partner inquiries
+          Track and resolve member and agent inquiries
         </p>
       </div>
 

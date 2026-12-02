@@ -170,7 +170,7 @@
   .sidebar-nav-item {
     color: rgba(255, 255, 255, 0.94);
     border-radius: 0.375rem;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 500;
     transition: background-color 150ms ease, color 150ms ease;
   }
@@ -193,7 +193,7 @@
     background-color: var(--color-sidebar-nav-active);
     color: #ffffff;
     border-radius: 0.375rem;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     box-shadow: var(--shadow-xs);
     transition: background-color 150ms ease, color 150ms ease;

@@ -9,7 +9,7 @@ import {
   Mail,
   Package,
 } from 'lucide-react'
-import { agentsPartnersList, networkMembersList, productsList } from '../data/mockData'
+import { agentsList, networkMembersList, productsList } from '../data/mockData'
 import type { OrderLineItem, ProductOrder } from '../types/dashboard'
 import { Button } from '../components/common/Button'
 import { Card } from '../components/common/Card'
@@ -27,7 +27,7 @@ export const OrderDetailsPage: React.FC<OrderDetailsPageProps> = ({
   onUpdateStatus,
   onDelete,
 }) => {
-  const partner = agentsPartnersList.find((a) => a.agentId === order.partnerId)
+  const agent = agentsList.find((a) => a.agentId === order.agentId)
   const customer = networkMembersList.find((u) => u.id === order.orderedForId)
   const fallbackProduct = productsList.find((p) => p.name === order.productName)
   const orderItems: OrderLineItem[] =
@@ -217,24 +217,24 @@ export const OrderDetailsPage: React.FC<OrderDetailsPageProps> = ({
           <div className="flex items-center justify-between border-b border-border-subtle pb-3">
             <h2 className="text-sm font-semibold text-heading flex items-center gap-1.5">
               <UserCheck size={15} className="text-primary" />
-              Placed By (Partner)
+              Placed By (Agent)
             </h2>
-            {partner && (
+            {agent && (
               <span className="rounded-md border border-secondary-200 bg-secondary-50 px-2 py-0.5 text-[11px] font-semibold text-secondary-700">
-                {partner.designation} ({partner.directCommission}% / {partner.referralCommission}%)
+                {agent.designation} ({agent.directCommission}% / {agent.referralCommission}%)
               </span>
             )}
           </div>
           <div className="grid grid-cols-1 gap-4 pt-4 sm:grid-cols-2 text-sm">
             <div>
-              <span className="text-xs font-medium text-muted block">Partner ID</span>
+              <span className="text-xs font-medium text-muted block">Agent ID</span>
               <span className="mt-1 font-mono text-sm font-bold text-primary block">
-                {order.partnerId}
+                {order.agentId}
               </span>
             </div>
             <div>
-              <span className="text-xs font-medium text-muted block">Partner Name</span>
-              <span className="mt-1 font-medium text-heading block">{order.partnerName}</span>
+              <span className="text-xs font-medium text-muted block">Agent Name</span>
+              <span className="mt-1 font-medium text-heading block">{order.agentName}</span>
             </div>
             <div>
               <span className="text-xs font-medium text-muted flex items-center gap-1.5">
@@ -242,7 +242,7 @@ export const OrderDetailsPage: React.FC<OrderDetailsPageProps> = ({
                 Phone
               </span>
               <span className="mt-1 font-medium text-heading block">
-                {partner?.phone || '—'}
+                {agent?.phone || '—'}
               </span>
             </div>
             <div>
@@ -251,7 +251,7 @@ export const OrderDetailsPage: React.FC<OrderDetailsPageProps> = ({
                 Email
               </span>
               <span className="mt-1 font-medium text-heading break-all block">
-                {partner?.email || '—'}
+                {agent?.email || '—'}
               </span>
             </div>
           </div>

@@ -5,17 +5,21 @@ import { DashboardPage } from './pages/DashboardPage'
 import { GenealogyPage } from './pages/GenealogyPage'
 import { UsersPage } from './pages/UsersPage'
 import { AgentsPage } from './pages/AgentsPage'
+import { AddAgentPage } from './pages/AddAgentPage'
 import { CommissionsPage } from './pages/CommissionsPage'
 import { PayoutsPage } from './pages/PayoutsPage'
+import { WalletPage } from './pages/WalletPage'
+import { EpinsPage } from './pages/EpinsPage'
 import { RanksPage } from './pages/RanksPage'
 import { ProductsPage } from './pages/ProductsPage'
 import { ProductCategoriesPage } from './pages/ProductCategoriesPage'
 import { OrdersPage } from './pages/OrdersPage'
+import { TransactionsPage } from './pages/TransactionsPage'
 import { TicketsPage } from './pages/TicketsPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { HelpDocsPage } from './pages/HelpDocsPage'
 import { ProfilePage } from './pages/ProfilePage'
-import { PartnerApplyPage } from './pages/PartnerApplyPage'
+import { AgentApplyPage } from './pages/AgentApplyPage'
 import { LoginPage } from './pages/LoginPage'
 import { Button } from './components/common/Button'
 import { useToast } from './components/common/useToast'
@@ -25,13 +29,17 @@ const TAB_TO_PATH: Record<string, string> = {
   dashboard: '/dashboard',
   members: '/users',
   'members-users': '/users',
-  'members-agents': '/partners',
+  'members-agents': '/agents',
+  'members-add-agent': '/agents/add',
   orders: '/orders',
+  transactions: '/transactions',
   products: '/products',
   'product-categories': '/product-categories',
   genealogy: '/tree',
   commissions: '/commissions',
   payouts: '/payouts',
+  wallet: '/wallet',
+  epins: '/epins',
   ranks: '/ranks',
   tickets: '/tickets',
   settings: '/settings',
@@ -42,13 +50,17 @@ const TAB_TO_PATH: Record<string, string> = {
 const PATH_TO_TAB: Record<string, string> = {
   '/dashboard': 'dashboard',
   '/users': 'members-users',
-  '/partners': 'members-agents',
+  '/agents': 'members-agents',
+  '/agents/add': 'members-add-agent',
   '/orders': 'orders',
+  '/transactions': 'transactions',
   '/products': 'products',
   '/product-categories': 'product-categories',
   '/tree': 'genealogy',
   '/commissions': 'commissions',
   '/payouts': 'payouts',
+  '/wallet': 'wallet',
+  '/epins': 'epins',
   '/ranks': 'ranks',
   '/tickets': 'tickets',
   '/settings': 'settings',
@@ -56,11 +68,11 @@ const PATH_TO_TAB: Record<string, string> = {
   '/help': 'help',
 }
 
-const PartnerApplyRouteWrapper: React.FC<{ onBackToAdmin: () => void }> = ({
+const AgentApplyRouteWrapper: React.FC<{ onBackToAdmin: () => void }> = ({
   onBackToAdmin,
 }) => {
   const { token } = useParams<{ token: string }>()
-  return <PartnerApplyPage token={token || 'INVITE'} onBackToAdmin={onBackToAdmin} />
+  return <AgentApplyPage token={token || 'INVITE'} onBackToAdmin={onBackToAdmin} />
 }
 
 export const App: React.FC = () => {
@@ -76,10 +88,10 @@ export const App: React.FC = () => {
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null)
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false)
 
-  const queryApplyToken = new URLSearchParams(location.search).get('partner-apply')
+  const queryApplyToken = new URLSearchParams(location.search).get('agent-apply')
   if (queryApplyToken) {
     return (
-      <PartnerApplyPage
+      <AgentApplyPage
         token={queryApplyToken}
         onBackToAdmin={() => navigate(isAuthenticated ? '/dashboard' : '/login')}
       />
@@ -107,7 +119,7 @@ export const App: React.FC = () => {
 
   const handleOpenAgent = (agentId: string) => {
     setSelectedAgentId(agentId)
-    navigate('/partners')
+    navigate('/agents')
   }
 
   const handleOpenOrder = (orderId: string) => {
@@ -120,9 +132,9 @@ export const App: React.FC = () => {
   return (
     <Routes>
       <Route
-        path="/partner-apply/:token"
+        path="/agent-apply/:token"
         element={
-          <PartnerApplyRouteWrapper
+          <AgentApplyRouteWrapper
             onBackToAdmin={() => navigate(isAuthenticated ? '/dashboard' : '/login')}
           />
         }
@@ -153,7 +165,10 @@ export const App: React.FC = () => {
             >
               <Routes>
                 <Route path="/" element={<Navigate to="/dashboard" replace />} />
-                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route
+                  path="/dashboard"
+                  element={<DashboardPage onSelectOrder={handleOpenOrder} />}
+                />
                 <Route path="/tree" element={<GenealogyPage />} />
                 <Route
                   path="/users"
@@ -165,7 +180,7 @@ export const App: React.FC = () => {
                   }
                 />
                 <Route
-                  path="/partners"
+                  path="/agents"
                   element={
                     <AgentsPage
                       key={selectedAgentId || 'agents-list'}
@@ -173,6 +188,10 @@ export const App: React.FC = () => {
                       onClearInitialAgent={() => setSelectedAgentId(null)}
                     />
                   }
+                />
+                <Route
+                  path="/agents/add"
+                  element={<AddAgentPage onBackToAgents={() => navigate('/agents')} />}
                 />
                 <Route
                   path="/orders"
@@ -184,10 +203,21 @@ export const App: React.FC = () => {
                     />
                   }
                 />
+                <Route
+                  path="/transactions"
+                  element={
+                    <TransactionsPage
+                      onSelectOrder={handleOpenOrder}
+                      onSelectAgent={handleOpenAgent}
+                    />
+                  }
+                />
                 <Route path="/products" element={<ProductsPage />} />
                 <Route path="/product-categories" element={<ProductCategoriesPage />} />
                 <Route path="/commissions" element={<CommissionsPage />} />
                 <Route path="/payouts" element={<PayoutsPage />} />
+                <Route path="/wallet" element={<WalletPage />} />
+                <Route path="/epins" element={<EpinsPage />} />
                 <Route path="/ranks" element={<RanksPage />} />
                 <Route path="/tickets" element={<TicketsPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
@@ -199,7 +229,7 @@ export const App: React.FC = () => {
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />
               </Routes>
 
-              {/* New Partner Registration Modal */}
+              {/* New Agent Registration Modal */}
               {isModalOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 backdrop-blur-xs p-4">
                   <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl border border-slate-100">
@@ -209,7 +239,7 @@ export const App: React.FC = () => {
                           <UserPlus size={14} />
                         </div>
                         <h3 className="text-base font-medium text-slate-900">
-                          Register Direct Partner
+                          Register Direct Agent
                         </h3>
                       </div>
                       <button

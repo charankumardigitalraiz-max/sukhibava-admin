@@ -81,7 +81,7 @@ export interface NetworkMember {
   status: 'Active' | 'Inactive' | 'Grace Period'
 }
 
-export interface AgentPartner {
+export interface Agent {
   id: string
   agentId: string
   userId: string
@@ -136,7 +136,7 @@ export interface ProductCategory {
   createdAt: string
 }
 
-export interface PartnerInviteRequest {
+export interface AgentInviteRequest {
   id: string
   token: string
   inviteUrl: string
@@ -165,8 +165,8 @@ export interface OrderLineItem {
 
 export interface ProductOrder {
   id: string
-  partnerId: string
-  partnerName: string
+  agentId: string
+  agentName: string
   orderedForId: string
   orderedForName: string
   productName: string
@@ -196,10 +196,62 @@ export interface PayoutTransaction {
   memberName: string
   method: 'Bank Wire' | 'UPI / IMPS' | 'Crypto USDT'
   date: string
+  time?: string
   grossAmount: string
   tdsDeduction: string
   netPayout: string
   status: 'Completed' | 'Pending' | 'Rejected'
+}
+
+export interface AdminTransaction {
+  id: string
+  type: 'Order Payment' | 'Commission Credit' | 'Wallet Top-up' | 'Payout Settlement'
+  referenceId: string
+  memberId: string
+  memberName: string
+  description: string
+  paymentMethod: 'Wallet' | 'UPI / IMPS' | 'Cash' | 'Bank Wire' | 'Wallet Credit'
+  amount: number
+  direction: 'credit' | 'debit'
+  date: string
+  time: string
+  status: 'Completed' | 'Pending' | 'Failed'
+}
+
+export interface AgentWalletAccount {
+  agentId: string
+  agentName: string
+  designation: 'SO' | 'AO' | 'DO'
+  balance: number
+  totalCredited: number
+  totalDebited: number
+  lastUpdated: string
+}
+
+export interface WalletWithdrawalRequest {
+  id: string
+  agentId: string
+  agentName: string
+  amount: number
+  method: 'Bank Wire' | 'UPI / IMPS'
+  accountInfo: string
+  requestedAt: string
+  status: 'Pending' | 'Approved' | 'Rejected'
+}
+
+export interface EPinRecord {
+  id: string
+  code: string
+  packageName: string
+  value: number
+  bv: number
+  assignedToId?: string
+  assignedToName?: string
+  createdAt: string
+  usedById?: string
+  usedByName?: string
+  usedAt?: string
+  status: 'Unused' | 'Used'
 }
 
 export interface TreeNode {

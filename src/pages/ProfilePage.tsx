@@ -419,7 +419,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onBack }) => {
                         Two-Factor Authentication (2FA)
                       </h2>
                       <p className="text-xs text-muted mt-0.5">
-                        Extra security layer when approving partners or payouts
+                        Extra security layer when approving agents or payouts
                       </p>
                     </div>
                   </div>
@@ -528,8 +528,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onBack }) => {
                   <span className="font-semibold text-heading">Apex Master Admin</span>
                 </div>
                 <div className="flex items-center justify-between py-3">
-                  <span className="text-muted font-medium">Direct Referred Partners</span>
-                  <span className="font-semibold text-primary-700">3 Direct Partners</span>
+                  <span className="text-muted font-medium">Direct Referred Agents</span>
+                  <span className="font-semibold text-primary-700">3 Direct Agents</span>
                 </div>
                 <div className="flex items-center justify-between py-3">
                   <span className="text-muted font-medium">Total Network Members</span>
@@ -632,7 +632,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onBack }) => {
                       SMS &amp; WhatsApp Alerts
                     </div>
                     <div className="text-muted mt-0.5">
-                      Instant text message whenever a partner request or order is updated.
+                      Instant text message whenever an agent request or order is updated.
                     </div>
                   </div>
                   <input
@@ -649,7 +649,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onBack }) => {
                       Weekly Summary Reports
                     </div>
                     <div className="text-muted mt-0.5">
-                      Receive weekly breakdown of orders, BV, and new partner requests via email.
+                      Receive weekly breakdown of orders, BV, and new agent requests via email.
                     </div>
                   </div>
                   <input
