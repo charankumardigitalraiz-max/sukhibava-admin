@@ -12,9 +12,19 @@ import {
   LifeBuoy,
   Search,
   Users,
+  Volume2,
+  VolumeX,
 } from 'lucide-react'
 import { Avatar } from '../common/Avatar'
 import { agentsList, networkMembersList, productOrdersList } from '../../data/mockData'
+import useAuthStore from '../../store/authStore'
+import {
+  useNotifications,
+  useMarkNotificationRead,
+  useMarkAllNotificationsRead,
+} from '../../hooks/useNotifications'
+import { usePushNotifications } from '../../hooks/usePushNotifications'
+import { useAdminSocket } from '../../hooks/useAdminSocket'
 
 interface NotificationItem {
   id: string
@@ -77,12 +87,33 @@ export const Header: React.FC<HeaderProps> = ({
   const [isNotificationsOpen, setIsNotificationsOpen] = useState<boolean>(false)
   const [searchQuery, setSearchQuery] = useState<string>('')
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false)
-  const [notifications, setNotifications] = useState<NotificationItem[]>(initialNotifications)
   const menuRef = useRef<HTMLDivElement>(null)
   const notifRef = useRef<HTMLDivElement>(null)
   const searchRef = useRef<HTMLDivElement>(null)
 
-  const unreadCount = notifications.filter((n) => n.unread).length
+  const { data: notifData } = useNotifications({ limit: 15 })
+  const markReadMutation = useMarkNotificationRead()
+  const markAllReadMutation = useMarkAllNotificationsRead()
+
+  const notifications: NotificationItem[] = useMemo(() => {
+    const items = notifData?.items || []
+    return items.map((n: any) => ({
+      id: n._id || n.id,
+      title: n.title || 'Notification',
+      message: n.message || '',
+      time: n.createdAt ? new Date(n.createdAt).toLocaleString('en-IN') : '',
+      type: n.type === 'ORDER' ? 'order' : n.type === 'TICKET' ? 'ticket' : 'agent',
+      tab: n.link || 'dashboard',
+      unread: !n.isRead,
+    }))
+  }, [notifData])
+
+  /**User Profile Calling */
+  const user = useAuthStore((state) => state.user)
+  const push = usePushNotifications(Boolean(user))
+  const adminSocket = useAdminSocket(Boolean(user && user.role === 'admin'))
+
+  const unreadCount = notifData?.unreadCount ?? notifications.filter((n) => n.unread).length
 
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
@@ -208,15 +239,15 @@ export const Header: React.FC<HeaderProps> = ({
   }
 
   const handleMarkAllRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })))
+    markAllReadMutation.mutate()
   }
 
   const handleNotificationClick = (item: NotificationItem) => {
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === item.id ? { ...n, unread: false } : n))
-    )
+    if (item.unread) {
+      markReadMutation.mutate(item.id)
+    }
     setIsNotificationsOpen(false)
-    if (onNavigate) onNavigate(item.tab)
+    if (onNavigate && item.tab) onNavigate(item.tab)
   }
 
   return (
@@ -322,6 +353,32 @@ export const Header: React.FC<HeaderProps> = ({
           <span className="hidden sm:inline">Add Agent</span>
         </button>
 
+        {/* Voice Order Alerts Toggle */}
+        <button
+          type="button"
+          onClick={adminSocket.toggleVoice}
+          title={
+            adminSocket.voiceEnabled
+              ? `Voice alerts ON (${adminSocket.isConnected ? 'Live' : 'Connecting'})`
+              : 'Voice alerts muted'
+          }
+          aria-label={adminSocket.voiceEnabled ? 'Mute voice alerts' : 'Enable voice alerts'}
+          className={`relative flex h-9 w-9 items-center justify-center rounded-lg border transition-colors cursor-pointer ${
+            adminSocket.voiceEnabled
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+              : 'border-border bg-surface text-muted hover:bg-surface-soft hover:text-heading'
+          }`}
+        >
+          {adminSocket.voiceEnabled ? (
+            <Volume2 size={16} strokeWidth={1.75} />
+          ) : (
+            <VolumeX size={16} strokeWidth={1.75} />
+          )}
+          {adminSocket.isConnected && (
+            <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-surface" />
+          )}
+        </button>
+
         {/* Notifications */}
         <div className="relative" ref={notifRef}>
           <button
@@ -367,6 +424,40 @@ export const Header: React.FC<HeaderProps> = ({
                   </button>
                 )}
               </div>
+
+              {push.configured ? (
+                <div className="flex items-center justify-between gap-2 border-b border-border-subtle bg-surface-soft/60 px-4 py-2 text-[11px]">
+                  <span className="text-muted">
+                    {push.permission === 'granted'
+                      ? 'Push alerts active'
+                      : push.permission === 'denied'
+                        ? 'Push blocked in browser'
+                        : 'Enable browser push alerts'}
+                  </span>
+                  {push.permission === 'granted' ? (
+                    <button
+                      type="button"
+                      onClick={push.sendTest}
+                      className="font-semibold text-primary-700 hover:text-primary-800 cursor-pointer"
+                    >
+                      Send Test
+                    </button>
+                  ) : push.permission !== 'denied' ? (
+                    <button
+                      type="button"
+                      disabled={push.isRegistering}
+                      onClick={push.enablePush}
+                      className="rounded-md bg-primary-700 px-2.5 py-1 font-medium text-white hover:bg-primary-800 disabled:opacity-60 cursor-pointer"
+                    >
+                      {push.isRegistering ? 'Enabling…' : 'Enable Push'}
+                    </button>
+                  ) : null}
+                </div>
+              ) : (
+                <div className="border-b border-border-subtle bg-amber-50/70 px-4 py-2 text-[11px] text-amber-800">
+                  Firebase Web config missing in <code className="font-semibold">.env</code> (API key, Sender ID, App ID).
+                </div>
+              )}
 
               {notifications.length === 0 ? (
                 <div className="py-8 text-center text-xs text-muted">
@@ -432,10 +523,10 @@ export const Header: React.FC<HeaderProps> = ({
             <Avatar name="Sanjay Rao" size="md" status="online" />
             <div className="hidden text-left sm:block">
               <div className="text-[13px] font-semibold text-heading leading-snug group-hover:text-primary transition-colors">
-                Dr. Sanjay Rao
+                {user.name}
               </div>
               <div className="text-[11px] font-medium text-secondary-600 leading-snug">
-                Crown Ambassador
+                {user.role}
               </div>
             </div>
             <ChevronDown
@@ -454,10 +545,10 @@ export const Header: React.FC<HeaderProps> = ({
                 <Avatar name="Sanjay Rao" size="sm" status="online" />
                 <div className="min-w-0">
                   <div className="text-xs font-semibold text-heading leading-snug truncate">
-                    Dr. Sanjay Rao
+                    {user.name}
                   </div>
                   <div className="text-[11px] font-normal text-muted truncate">
-                    sanjay.rao@sukhibhava.org
+                    {user.email}
                   </div>
                 </div>
               </div>

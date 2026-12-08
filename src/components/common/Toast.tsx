@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react'
+import React, { useCallback, useMemo, useState } from 'react'
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react'
 import { ToastContext, type ToastContextValue, type ToastVariant } from './useToast'
 
@@ -19,50 +19,55 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const showToast = useCallback(
     (variant: ToastVariant, message: string, title?: string) => {
       const id = Date.now() + Math.floor(Math.random() * 1000)
-      setToasts((prev) => [...prev, { id, variant, title, message }])
-      setTimeout(() => {
+      setToasts((prev) => [...prev.slice(-3), { id, variant, title, message }])
+      window.setTimeout(() => {
         dismiss(id)
-      }, 3500)
+      }, 3800)
     },
     [dismiss]
   )
 
-  const value: ToastContextValue = {
-    showToast,
-    success: (message, title) => showToast('success', message, title),
-    error: (message, title) => showToast('error', message, title),
-    info: (message, title) => showToast('info', message, title),
-  }
+  const value = useMemo<ToastContextValue>(
+    () => ({
+      showToast,
+      success: (message, title) => showToast('success', message, title),
+      error: (message, title) => showToast('error', message, title),
+      info: (message, title) => showToast('info', message, title),
+    }),
+    [showToast]
+  )
 
   return (
     <ToastContext.Provider value={value}>
       {children}
 
-      {/* Floating Dark Pill Toaster Stack (Top Center) */}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed top-5 left-1/2 -translate-x-1/2 z-[100] flex w-full max-w-md flex-col items-center gap-2.5 px-4"
+        className="pointer-events-none fixed top-4 right-4 z-[100] flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2.5"
       >
         {toasts.map((item) => {
           const config =
             item.variant === 'success'
               ? {
                   Icon: CheckCircle2,
-                  iconWrap: 'bg-primary-500/20 text-primary-300 border-primary-400/30',
-                  ring: 'border-primary-400/30',
+                  accent: 'border-l-emerald-500',
+                  iconWrap: 'bg-emerald-50 text-emerald-600 border-emerald-200',
+                  bar: 'bg-emerald-500',
                   defaultTitle: 'Success',
                 }
               : item.variant === 'error'
                 ? {
                     Icon: AlertCircle,
-                    iconWrap: 'bg-rose-500/20 text-rose-300 border-rose-400/30',
-                    ring: 'border-rose-400/30',
+                    accent: 'border-l-rose-500',
+                    iconWrap: 'bg-rose-50 text-rose-600 border-rose-200',
+                    bar: 'bg-rose-500',
                     defaultTitle: 'Error',
                   }
                 : {
                     Icon: Info,
-                    iconWrap: 'bg-secondary/25 text-secondary-300 border-secondary/40',
-                    ring: 'border-secondary/40',
+                    accent: 'border-l-primary-600',
+                    iconWrap: 'bg-primary-50 text-primary-700 border-primary-200',
+                    bar: 'bg-primary-600',
                     defaultTitle: 'Notice',
                   }
 
@@ -72,29 +77,34 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             <div
               key={item.id}
               role="status"
-              className={`pointer-events-auto flex w-full items-center gap-3 rounded-2xl border ${config.ring} bg-primary-950/95 px-4 py-3 text-white shadow-2xl backdrop-blur-md animate-fade-up`}
+              className={`pointer-events-auto relative overflow-hidden rounded-xl border border-border border-l-4 ${config.accent} bg-surface/95 shadow-lg backdrop-blur-md animate-fade-up`}
             >
-              <div
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${config.iconWrap}`}
-              >
-                <Icon size={17} strokeWidth={2.1} />
+              <div className="flex items-start gap-3 px-3.5 py-3">
+                <div
+                  className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${config.iconWrap}`}
+                >
+                  <Icon size={16} strokeWidth={2} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[13px] font-semibold text-heading leading-snug">
+                    {item.title || config.defaultTitle}
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted leading-relaxed line-clamp-3">
+                    {item.message}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => dismiss(item.id)}
+                  aria-label="Close notification"
+                  className="rounded-lg p-1 text-muted hover:bg-surface-soft hover:text-heading cursor-pointer transition-colors shrink-0"
+                >
+                  <X size={14} />
+                </button>
               </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold text-white">
-                  {item.title || config.defaultTitle}
-                </p>
-                <p className="mt-0.5 text-xs text-white/75 leading-snug truncate">
-                  {item.message}
-                </p>
+              <div className="h-0.5 w-full bg-surface-soft">
+                <div className={`h-full w-full ${config.bar} animate-toast-progress`} />
               </div>
-              <button
-                type="button"
-                onClick={() => dismiss(item.id)}
-                aria-label="Close notification"
-                className="rounded-lg p-1.5 text-white/50 hover:bg-white/10 hover:text-white cursor-pointer transition-colors"
-              >
-                <X size={14} />
-              </button>
             </div>
           )
         })}

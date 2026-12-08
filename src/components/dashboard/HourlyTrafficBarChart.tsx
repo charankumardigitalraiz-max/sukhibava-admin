@@ -33,7 +33,7 @@ export const HourlyTrafficBarChart: React.FC<HourlyTrafficBarChartProps> = ({
     return () => cancelAnimationFrame(animId)
   }, [])
 
-  const maxCount = Math.max(...data.map((d) => d.capacity))
+  const maxCount = Math.max(1, ...data.map((d) => d.capacity))
   const chartHeight = 150
 
   return (

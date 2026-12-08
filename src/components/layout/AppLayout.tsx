@@ -1,6 +1,8 @@
 import React, { useState } from 'react'
+import { useIsFetching } from '@tanstack/react-query'
 import { Sidebar } from './Sidebar'
 import { Header } from './Header'
+import { ContentTopLoader } from '../common/PageLoader'
 
 interface AppLayoutProps {
   children: React.ReactNode
@@ -17,6 +19,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
   onNewAppointment,
   onLogout,
 }) => {
+  const isFetching = useIsFetching()
   // const isProfile = activeTab === 'profile'
   const [sidebarOpen, setSidebarOpen] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -48,6 +51,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
           onLogout={onLogout}
         // isProfileView={isProfile}
         />
+        <ContentTopLoader active={isFetching > 0} />
         <main className="flex-1 px-4 py-6 sm:px-6 sm:py-7 lg:px-8 max-w-7xl w-full mx-auto">
           {children}
         </main>

@@ -1,29 +1,37 @@
 import React, { useState } from 'react'
 import { Routes, Route, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AppLayout } from './components/layout/AppLayout'
-import { DashboardPage } from './pages/DashboardPage'
-import { GenealogyPage } from './pages/GenealogyPage'
-import { UsersPage } from './pages/UsersPage'
-import { AgentsPage } from './pages/AgentsPage'
-import { AddAgentPage } from './pages/AddAgentPage'
-import { CommissionsPage } from './pages/CommissionsPage'
-import { PayoutsPage } from './pages/PayoutsPage'
-import { WalletPage } from './pages/WalletPage'
-import { EpinsPage } from './pages/EpinsPage'
-import { RanksPage } from './pages/RanksPage'
-import { ProductsPage } from './pages/ProductsPage'
-import { ProductCategoriesPage } from './pages/ProductCategoriesPage'
-import { OrdersPage } from './pages/OrdersPage'
-import { TransactionsPage } from './pages/TransactionsPage'
-import { TicketsPage } from './pages/TicketsPage'
-import { SettingsPage } from './pages/SettingsPage'
-import { HelpDocsPage } from './pages/HelpDocsPage'
-import { ProfilePage } from './pages/ProfilePage'
-import { AgentApplyPage } from './pages/AgentApplyPage'
-import { LoginPage } from './pages/LoginPage'
+import { DashboardPage } from './pages/dashboard/DashboardPage'
+import { GenealogyPage } from './pages/tree/GenealogyPage'
+import { UsersPage } from './pages/users/UsersPage'
+import { AgentsPage } from './pages/agents/AgentsPage'
+import { AgentDetailsPage } from './pages/agents/AgentDetailsPage'
+import { AddAgentPage } from './pages/agents/AddAgentPage'
+import { DesignationsPage } from './pages/agents/DesignationsPage'
+import { CommissionsPage } from './pages/commissions/CommissionsPage'
+import { PayoutsPage } from './pages/payouts/PayoutsPage'
+import { WalletPage } from './pages/payouts/WalletPage'
+import { EpinsPage } from './pages/epins/EpinsPage'
+import { RanksPage } from './pages/ranks/RanksPage'
+import { ProductsPage } from './pages/product/ProductsPage'
+import { ProductDetailsPage } from './pages/product/ProductDetailsPage'
+import { ProductCategoriesPage } from './pages/product/ProductCategoriesPage'
+import { OrdersPage } from './pages/order/OrdersPage'
+import { OrderDetailsPage } from './pages/order/OrderDetailsPage'
+import { TransactionsPage } from './pages/payouts/TransactionsPage'
+import { TicketsPage } from './pages/tickets/TicketsPage'
+import { SettingsPage } from './pages/settings/SettingsPage'
+import { HelpDocsPage } from './pages/help/HelpDocsPage'
+import { ProfilePage } from './pages/profile/ProfilePage'
+import { AgentApplyPage } from './pages/agents/AgentApplyPage'
+import { LoginPage } from './pages/auth/LoginPage'
 import { Button } from './components/common/Button'
 import { useToast } from './components/common/useToast'
 import { UserPlus, X } from 'lucide-react'
+
+import useAuthStore from './store/authStore'
+import { useLogout, useProfile } from './hooks/useAuth'
+import type { NetworkMember } from './types/dashboard'
 
 const TAB_TO_PATH: Record<string, string> = {
   dashboard: '/dashboard',
@@ -31,6 +39,7 @@ const TAB_TO_PATH: Record<string, string> = {
   'members-users': '/users',
   'members-agents': '/agents',
   'members-add-agent': '/agents/add',
+  'members-designations': '/agents/designations',
   orders: '/orders',
   transactions: '/transactions',
   products: '/products',
@@ -52,6 +61,7 @@ const PATH_TO_TAB: Record<string, string> = {
   '/users': 'members-users',
   '/agents': 'members-agents',
   '/agents/add': 'members-add-agent',
+  '/agents/designations': 'members-designations',
   '/orders': 'orders',
   '/transactions': 'transactions',
   '/products': 'products',
@@ -80,12 +90,9 @@ export const App: React.FC = () => {
   const location = useLocation()
   const navigate = useNavigate()
 
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return true
-    return localStorage.getItem('sukhibava_admin_auth') !== 'false'
-  })
   const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null)
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null)
+  const [selectedDashboardUser, setSelectedDashboardUser] = useState<NetworkMember | null>(null)
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false)
 
   const queryApplyToken = new URLSearchParams(location.search).get('agent-apply')
@@ -98,36 +105,68 @@ export const App: React.FC = () => {
     )
   }
 
+  /**Login */
+  const isAuthenticated = useAuthStore(
+    (state) => state.isAuthenticated
+  )
+
+  const logout = useLogout()
+
+  // Verify and fetch the authenticated user's profile
+  // const profileQuery = useProfile()
+
   const handleLogin = () => {
-    localStorage.setItem('sukhibava_admin_auth', 'true')
-    setIsAuthenticated(true)
     navigate('/dashboard', { replace: true })
   }
 
   const handleLogout = () => {
-    localStorage.setItem('sukhibava_admin_auth', 'false')
-    setIsAuthenticated(false)
+    logout()
+
     toast.info('You have been signed out.', 'Signed Out')
+
     navigate('/login', { replace: true })
   }
+  // Automatically fetch profile when JWT exists
+  useProfile()
+
 
   const handleTabNavigate = (tab: string) => {
     setSelectedAgentId(null)
     setSelectedOrderId(null)
+    if (tab !== 'members-users') setSelectedDashboardUser(null)
+    if (tab.startsWith('/')) {
+      if (tab === '/') {
+        navigate('/dashboard')
+      } else if (tab.startsWith('/orders/') && !tab.startsWith('/orders/details')) {
+        const orderId = tab.split('/')[2]
+        navigate(orderId ? `/orders/details?id=${orderId}` : '/orders')
+      } else {
+        navigate(tab)
+      }
+      return
+    }
     navigate(TAB_TO_PATH[tab] || '/dashboard')
   }
 
   const handleOpenAgent = (agentId: string) => {
     setSelectedAgentId(agentId)
-    navigate('/agents')
+    navigate(`/agents/details?id=${agentId}`)
   }
 
   const handleOpenOrder = (orderId: string) => {
     setSelectedOrderId(orderId)
-    navigate('/orders')
+    navigate(`/orders/details?id=${orderId}`)
   }
 
-  const activeTab = PATH_TO_TAB[location.pathname] || 'dashboard'
+  const activeTab =
+    PATH_TO_TAB[location.pathname] ||
+    (location.pathname.startsWith('/agents/')
+      ? 'members-agents'
+      : location.pathname.startsWith('/products/')
+        ? 'products'
+        : location.pathname.startsWith('/orders/')
+          ? 'orders'
+          : 'dashboard')
 
   return (
     <Routes>
@@ -167,7 +206,10 @@ export const App: React.FC = () => {
                 <Route path="/" element={<Navigate to="/dashboard" replace />} />
                 <Route
                   path="/dashboard"
-                  element={<DashboardPage onSelectOrder={handleOpenOrder} />}
+                  element={<DashboardPage onSelectOrder={handleOpenOrder} onSelectUser={(user) => {
+                    setSelectedDashboardUser(user)
+                    navigate('/users')
+                  }} />}
                 />
                 <Route path="/tree" element={<GenealogyPage />} />
                 <Route
@@ -176,6 +218,8 @@ export const App: React.FC = () => {
                     <UsersPage
                       onSelectAgent={handleOpenAgent}
                       onSelectOrder={handleOpenOrder}
+                      initialUser={selectedDashboardUser}
+                      onClearInitialUser={() => setSelectedDashboardUser(null)}
                     />
                   }
                 />
@@ -194,6 +238,14 @@ export const App: React.FC = () => {
                   element={<AddAgentPage onBackToAgents={() => navigate('/agents')} />}
                 />
                 <Route
+                  path="/agents/designations"
+                  element={<DesignationsPage />}
+                />
+                <Route
+                  path="/agents/details"
+                  element={<AgentDetailsPage />}
+                />
+                <Route
                   path="/orders"
                   element={
                     <OrdersPage
@@ -202,6 +254,10 @@ export const App: React.FC = () => {
                       onClearInitialOrder={() => setSelectedOrderId(null)}
                     />
                   }
+                />
+                <Route
+                  path="/orders/details"
+                  element={<OrderDetailsPage />}
                 />
                 <Route
                   path="/transactions"
@@ -213,6 +269,7 @@ export const App: React.FC = () => {
                   }
                 />
                 <Route path="/products" element={<ProductsPage />} />
+                <Route path="/products/details" element={<ProductDetailsPage />} />
                 <Route path="/product-categories" element={<ProductCategoriesPage />} />
                 <Route path="/commissions" element={<CommissionsPage />} />
                 <Route path="/payouts" element={<PayoutsPage />} />

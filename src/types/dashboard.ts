@@ -63,12 +63,16 @@ export interface PerformanceRingData {
 
 export interface NetworkMember {
   id: string
+  referralCode?: string
   name: string
   phone?: string
   email?: string
   address?: string
   sponsorId: string
+  sponsorDbId?: string
   sponsorName: string
+  sponsorPhone?: string
+  sponsorJoinDate?: string
   sponsorDesignation?: string
   designation?: string
   joinDate: string
@@ -117,9 +121,12 @@ export interface SupportTicket {
 
 export interface ProductItem {
   id: string
+  dbId?: string
   name: string
-  category: 'Agro Produce' | 'Essential Oils' | 'Farmland Package' | 'Wellness'
+  category: string
+  categoryId?: string
   price: number
+  discountPrice?: number | null
   bv: number
   stock: number
   status: 'Selling' | 'Out of Stock' | 'Draft'
@@ -129,6 +136,7 @@ export interface ProductItem {
 
 export interface ProductCategory {
   id: string
+  dbId?: string
   name: string
   description: string
   productCount: number
@@ -160,11 +168,13 @@ export interface OrderLineItem {
   image?: string
   qty: number
   price: number
+  discountPrice?: number | null
   bv: number
 }
 
 export interface ProductOrder {
   id: string
+  dbId?: string
   agentId: string
   agentName: string
   orderedForId: string
@@ -173,10 +183,20 @@ export interface ProductOrder {
   qty: number
   amount: number
   bv: number
-  paymentMethod: 'Wallet' | 'UPI / IMPS' | 'Cash'
+  paymentMethod: 'Wallet' | 'UPI / IMPS' | 'Cash' | 'Cash / Counter' | 'Bank Transfer'
+  paymentReference?: string
+  notes?: string
   orderDate: string
   status: 'Completed' | 'Pending' | 'Cancelled'
   items?: OrderLineItem[]
+  agentDetails?: { phone?: string; email?: string; designation?: string }
+  customerDetails?: {
+    phone?: string
+    status?: string
+    address?: string
+    sponsorId?: string
+    sponsorName?: string
+  }
 }
 
 export interface CommissionRecord {
@@ -205,12 +225,13 @@ export interface PayoutTransaction {
 
 export interface AdminTransaction {
   id: string
-  type: 'Order Payment' | 'Commission Credit' | 'Wallet Top-up' | 'Payout Settlement'
+  type: 'Order Payment' | 'Order Debit' | 'Commission Credit' | 'Wallet Top-up' | 'Payout Settlement'
   referenceId: string
+  paymentReference?: string
   memberId: string
   memberName: string
   description: string
-  paymentMethod: 'Wallet' | 'UPI / IMPS' | 'Cash' | 'Bank Wire' | 'Wallet Credit'
+  paymentMethod: 'Wallet' | 'UPI / IMPS' | 'Cash' | 'Cash / Counter' | 'Bank Transfer' | 'Bank Wire' | 'Gateway' | 'Wallet Credit'
   amount: number
   direction: 'credit' | 'debit'
   date: string
@@ -219,6 +240,7 @@ export interface AdminTransaction {
 }
 
 export interface AgentWalletAccount {
+  userId?: string
   agentId: string
   agentName: string
   designation: 'SO' | 'AO' | 'DO'
@@ -230,10 +252,11 @@ export interface AgentWalletAccount {
 
 export interface WalletWithdrawalRequest {
   id: string
+  dbId?: string
   agentId: string
   agentName: string
   amount: number
-  method: 'Bank Wire' | 'UPI / IMPS'
+  method: 'Bank Wire' | 'UPI / IMPS' | 'Crypto USDT'
   accountInfo: string
   requestedAt: string
   status: 'Pending' | 'Approved' | 'Rejected'

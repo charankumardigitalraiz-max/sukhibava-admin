@@ -37,7 +37,7 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
   }, [period])
 
   const activeData = period === 'weekly' ? weeklyData : monthlyData
-  const maxValue = Math.max(...activeData.map((d) => Math.max(d.value, d.secondaryValue))) * 1.15
+  const maxValue = Math.max(1, ...activeData.map((d) => Math.max(d.value, d.secondaryValue))) * 1.15
 
   // SVG Chart Dimensions
   const chartHeight = 210

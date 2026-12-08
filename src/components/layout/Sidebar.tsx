@@ -21,6 +21,8 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Avatar } from '../common/Avatar'
+import useAuthStore from '../../store/authStore'
+import { useUsers } from '../../hooks/useUsers'
 
 interface SidebarProps {
   activeTab: string
@@ -50,11 +52,11 @@ const MAIN_NAVIGATION: NavItem[] = [
     id: 'members',
     label: 'Members',
     icon: Users,
-    badge: '18k',
     children: [
       { id: 'members-users', label: 'Users' },
       { id: 'members-agents', label: 'Agents' },
       { id: 'members-add-agent', label: 'Create Agent' },
+      { id: 'members-designations', label: 'Designations' },
     ],
   },
 
@@ -88,6 +90,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onClose,
   onLogout,
 }) => {
+  const user = useAuthStore((state) => state.user)
+  const { data: usersResponse } = useUsers({ limit: 1 })
+  const totalMembers = usersResponse?.pagination?.total
+  const membersBadge =
+    typeof totalMembers === 'number'
+      ? totalMembers >= 1000
+        ? `${(totalMembers / 1000).toFixed(1).replace(/\.0$/, '')}k`
+        : String(totalMembers)
+      : undefined
+  const profileName = user?.name || 'Admin'
+  const profileEmail = user?.email || ''
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({ members: true })
   const profileMenuRef = useRef<HTMLDivElement>(null)
@@ -158,8 +171,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {isOpen && (
                   <>
                     <span className="flex-1 truncate">{item.label}</span>
-                    {item.badge && (
-                      <span className="sidebar-nav-badge">{item.badge}</span>
+                    {(item.id === 'members' ? membersBadge : item.badge) && (
+                      <span className="sidebar-nav-badge">{item.id === 'members' ? membersBadge : item.badge}</span>
                     )}
                     <ChevronDown
                       size={14}
@@ -206,13 +219,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {isOpen && (
               <>
                 <span className="flex-1 truncate">{item.label}</span>
-                {item.badge && (
+                {(item.id === 'members' ? membersBadge : item.badge) && (
                   <span
                     className={
                       isActive ? 'sidebar-nav-badge-active' : 'sidebar-nav-badge'
                     }
                   >
-                    {item.badge}
+                    {item.id === 'members' ? membersBadge : item.badge}
                   </span>
                 )}
               </>
@@ -289,14 +302,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
             >
               {/* User Summary */}
               <div className="flex items-center gap-2.5 px-3 py-2.5 border-b border-border-subtle mb-1">
-                <Avatar name="Sanjay Rao" size="sm" status="online" />
+                <Avatar name={profileName} size="sm" status="online" />
                 <div className="min-w-0">
                   <div className="text-xs font-semibold text-heading leading-snug truncate">
-                    Dr. Sanjay Rao
+                    {profileName}
                   </div>
-                  <div className="text-[11px] font-normal text-muted truncate">
-                    sanjay.rao@sukhibhava.org
-                  </div>
+                  {profileEmail && (
+                    <div className="text-[11px] font-normal text-muted truncate">
+                      {profileEmail}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -334,7 +349,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className={`border-t border-white/10 ${isOpen ? 'p-3' : 'p-2.5'}`}>
             <button
               onClick={() => setIsProfileMenuOpen((prev) => !prev)}
-              title={!isOpen ? 'Dr. Sanjay Rao' : undefined}
+              title={!isOpen ? profileName : undefined}
               className={`w-full flex items-center rounded-xl sidebar-profile-card cursor-pointer group text-left ${isOpen ? 'justify-between gap-2.5 px-3 py-2.5' : 'justify-center p-2'
                 }`}
               aria-label="User Profile Menu"
@@ -342,12 +357,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="rounded-full ring-2 ring-white/30 shrink-0">
-                  <Avatar name="Sanjay Rao" size={isOpen ? 'md' : 'sm'} status="online" />
+                  <Avatar name={profileName} size={isOpen ? 'md' : 'sm'} status="online" />
                 </div>
                 {isOpen && (
                   <div className="min-w-0">
                     <div className="text-[13px] font-semibold text-white leading-snug truncate">
-                      Dr. Sanjay Rao
+                      {profileName}
                     </div>
                   </div>
                 )}
