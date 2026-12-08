@@ -68,13 +68,33 @@ export const useAgentCommissions = () => {
   })
 }
 
+export const useLevelTargets = () => {
+  return useQuery({
+    queryKey: ['level-targets'],
+    queryFn: userService.getLevelTargets,
+    staleTime: 1000 * 60 * 10,
+  })
+}
+
 export const useUpdateAgentCommission = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: userService.updateAgentCommission,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['agent-commissions'] })
+      queryClient.invalidateQueries({ queryKey: ['level-targets'] })
     },
+  })
+}
+
+export const useAgentLevelHistory = (
+  agentId?: string,
+  params: { page?: number; limit?: number } = {}
+) => {
+  return useQuery({
+    queryKey: ['agent-level-history', agentId, params.page ?? 1, params.limit ?? 20],
+    queryFn: () => userService.getAgentLevelHistory(agentId as string, params),
+    enabled: Boolean(agentId),
   })
 }
 

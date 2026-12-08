@@ -57,6 +57,7 @@ const MAIN_NAVIGATION: NavItem[] = [
       { id: 'members-agents', label: 'Agents' },
       { id: 'members-add-agent', label: 'Create Agent' },
       { id: 'members-designations', label: 'Designations' },
+      { id: 'members-level-history', label: 'Level History' },
     ],
   },
 

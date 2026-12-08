@@ -8,6 +8,7 @@ import { AgentsPage } from './pages/agents/AgentsPage'
 import { AgentDetailsPage } from './pages/agents/AgentDetailsPage'
 import { AddAgentPage } from './pages/agents/AddAgentPage'
 import { DesignationsPage } from './pages/agents/DesignationsPage'
+import { AgentLevelHistoryPage } from './pages/agents/AgentLevelHistoryPage'
 import { CommissionsPage } from './pages/commissions/CommissionsPage'
 import { PayoutsPage } from './pages/payouts/PayoutsPage'
 import { WalletPage } from './pages/payouts/WalletPage'
@@ -40,6 +41,7 @@ const TAB_TO_PATH: Record<string, string> = {
   'members-agents': '/agents',
   'members-add-agent': '/agents/add',
   'members-designations': '/agents/designations',
+  'members-level-history': '/agents/level-history',
   orders: '/orders',
   transactions: '/transactions',
   products: '/products',
@@ -62,6 +64,7 @@ const PATH_TO_TAB: Record<string, string> = {
   '/agents': 'members-agents',
   '/agents/add': 'members-add-agent',
   '/agents/designations': 'members-designations',
+  '/agents/level-history': 'members-level-history',
   '/orders': 'orders',
   '/transactions': 'transactions',
   '/products': 'products',
@@ -240,6 +243,10 @@ export const App: React.FC = () => {
                 <Route
                   path="/agents/designations"
                   element={<DesignationsPage />}
+                />
+                <Route
+                  path="/agents/level-history"
+                  element={<AgentLevelHistoryPage />}
                 />
                 <Route
                   path="/agents/details"

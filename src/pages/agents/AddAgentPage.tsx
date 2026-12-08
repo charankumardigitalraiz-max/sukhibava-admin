@@ -171,17 +171,17 @@ export const AddAgentPage: React.FC<AddAgentPageProps> = ({ onBackToAgents }) =>
       })
 
       const newAgent: Agent = {
-        id: created._id || created.id || `AG-${Date.now()}`,
-        agentId: created.referralCode || created._id || `AG-${Date.now()}`,
-        userId: created.referralCode || created._id || '',
-        name: created.name || name.trim(),
+        id: String(created._id || created.id || `AG-${Date.now()}`),
+        agentId: String(created.referralCode || created._id || `AG-${Date.now()}`),
+        userId: String(created.referralCode || created._id || ''),
+        name: String(created.name || name.trim()),
         designation,
         directCommission: rates.direct,
         referralCommission: rates.referral,
         sponsorId: sponsorId.trim().toUpperCase(),
         sponsorName: sponsorName.trim(),
-        phone: created.phone || phone.trim(),
-        email: created.email || email.trim() || undefined,
+        phone: String(created.phone || phone.trim()),
+        email: String(created.email || email.trim() || '') || undefined,
         address: address.trim() || undefined,
         bankName: bankName.trim() || undefined,
         accountHolder: accountHolder.trim() || name.trim(),
@@ -208,14 +208,14 @@ export const AddAgentPage: React.FC<AddAgentPageProps> = ({ onBackToAgents }) =>
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <Button
+          {/* <Button
             size="sm"
             variant="secondary"
             icon={<ArrowLeft size={14} />}
             onClick={onBackToAgents}
           >
             Back to Agents
-          </Button>
+          </Button> */}
           <div>
             <h1 className="text-lg font-semibold tracking-tight text-heading">Add Agent</h1>
             <p className="text-xs text-muted mt-0.5">
